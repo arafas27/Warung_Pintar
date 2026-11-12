@@ -1,7 +1,7 @@
 # WarungPandai — Source Code
 
 Aplikasi mobile prediksi penjualan & analisis sentimen pelanggan untuk UMKM.
-PBL Politeknik Negeri Malang · TI-5A · Semester 5
+PBL Politeknik Negeri Malang · TI-3A · Semester 5
 
 > 📄 **Dokumen proyek** (proposal, PRD, desain, test plan, riset) disimpan di **Obsidian** — bukan di sini.
 > Folder ini **murni kode**.
