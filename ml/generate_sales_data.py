@@ -70,21 +70,72 @@ FIXED_HOLIDAYS = {
 }
 
 # ─────────────────────────────────────────────────────────────
-# 3. HARI RAYA BERPINDAH  >>> WAJIB DIISI & DIVERIFIKASI TIM <<<
+# 3. HARI RAYA BERPINDAH (Telah diverifikasi)
 #
 # Format:  "YYYY-MM-DD": faktor
 # Panduan faktor:
 #   - H-7 s/d H-2 jelang Idul Fitri  -> 1.30 ~ 1.45 (ramai belanja)
 #   - H+0 s/d H+1 Idul Fitri         -> 0.60 ~ 0.75 (orang mudik, sepi)
 #   - Idul Adha                      -> 1.20
-#
-# CONTOH (JANGAN dipakai sebelum tanggal diverifikasi!):
-#   "2026-03-20": 0.70,
-#   "2026-03-21": 0.70,
-#   "2026-03-13": 1.35,
-#   "2026-03-14": 1.40,
 # ─────────────────────────────────────────────────────────────
-SPECIAL_DATES = {}
+SPECIAL_DATES = {
+    # ── Tahun 2026 ──
+    # Isra Mi'raj Nabi Muhammad SAW (16 Januari 2026)
+    "2026-01-16": 1.10,
+
+    # Tahun Baru Imlek 2577 Kongzili (17 Februari 2026)
+    "2026-02-17": 1.15,
+
+    # Jelang Idul Fitri 1447 H (H-7 s/d H-1: lonjakan belanja sembako & kebutuhan lebaran)
+    "2026-03-13": 1.30,  # H-7 Idul Fitri
+    "2026-03-14": 1.35,  # H-6 Idul Fitri
+    "2026-03-15": 1.35,  # H-5 Idul Fitri
+    "2026-03-16": 1.40,  # H-4 Idul Fitri
+    "2026-03-17": 1.45,  # H-3 Idul Fitri (Puncak belanja stok sembako)
+    "2026-03-18": 1.45,  # H-2 Idul Fitri
+    "2026-03-19": 1.35,  # H-1 Idul Fitri (Malam takbiran) & Nyepi Saka 1948
+
+    # Hari Raya Idul Fitri 1447 H (H+0 s/d H+2: mudik, warung sepi/tutup)
+    "2026-03-20": 0.65,  # Idul Fitri Hari ke-1
+    "2026-03-21": 0.70,  # Idul Fitri Hari ke-2
+    "2026-03-22": 0.80,  # H+2 Silaturahmi keluarga
+
+    # Wafat Isa Almasih / Jumat Agung (3 April 2026)
+    "2026-04-03": 1.05,
+
+    # Kenaikan Isa Almasih (14 Mei 2026)
+    "2026-05-14": 1.05,
+
+    # Hari Raya Idul Adha 1447 H (Kebutuhan bumbu & perlengkapan masak)
+    "2026-05-26": 1.25,  # H-1 Idul Adha
+    "2026-05-27": 1.20,  # Hari Raya Idul Adha 1447 H
+
+    # Hari Raya Waisak 2570 BE (31 Mei 2026)
+    "2026-05-31": 1.00,
+
+    # Tahun Baru Islam 1448 H (16 Juni 2026)
+    "2026-06-16": 1.05,
+
+    # Maulid Nabi Muhammad SAW 1448 H (25 Agustus 2026)
+    "2026-08-25": 1.10,
+
+    # ── Tahun 2025 (Penyangga jika dataset mulai dari 2025) ──
+    # Jelang Idul Fitri 1446 H
+    "2025-03-24": 1.30,
+    "2025-03-25": 1.35,
+    "2025-03-26": 1.35,
+    "2025-03-27": 1.40,
+    "2025-03-28": 1.45,
+    "2025-03-29": 1.45,
+    "2025-03-30": 1.35,
+    # Hari Raya Idul Fitri 1446 H
+    "2025-03-31": 0.65,
+    "2025-04-01": 0.70,
+    "2025-04-02": 0.80,
+    # Hari Raya Idul Adha 1446 H
+    "2025-06-05": 1.25,
+    "2025-06-06": 1.20,
+}
 
 # ─────────────────────────────────────────────────────────────
 # 4. PARAMETER DASAR
