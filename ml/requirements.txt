@@ -1,0 +1,29 @@
+# 🐍 Dependensi sisi Python (ML)
+#
+# Pasang di dalam virtual environment:
+#   cd ml
+#   python3 -m venv .venv
+#   source .venv/bin/activate
+#   pip install -r requirements.txt
+#
+# ⚠️ CATATAN PENTING soal versi Python
+#    Mesin saat ini memakai Python 3.14 — versi ini SANGAT BARU.
+#    TensorFlow & scikit-learn kemungkinan belum menyediakan wheel untuk 3.14.
+#    Kalau instalasi gagal, pakai Python 3.11 atau 3.12.
+#
+#    Cek versi yang tersedia:  ls /usr/bin/python3.*
+#    Atau lewat pyenv:          pyenv install 3.12.7
+
+# --- Olah data ---
+numpy
+pandas
+
+# --- Machine learning klasik ---
+scikit-learn
+
+# --- Konversi model ke TensorFlow Lite ---
+tensorflow
+
+# --- Visualisasi & eksplorasi ---
+matplotlib
+jupyter

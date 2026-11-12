@@ -1,0 +1,40 @@
+# ===== Flutter =====
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+*.iml
+.idea/
+.vscode/
+android/.gradle/
+android/local.properties
+ios/Pods/
+.metadata
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+*.egg-info/
+
+# ===== Dataset =====
+# Data mentah besar tidak di-commit (kecuali file .gitkeep)
+data/raw/*
+!data/raw/.gitkeep
+
+# ===== Windows (file sampah WSL) =====
+*:Zone.Identifier
+Thumbs.db
+desktop.ini
+
+# ===== OS =====
+.DS_Store
+
+# ===== Sementara =====
+*.log
+*.tmp
+scratch/
