@@ -46,6 +46,10 @@ void main() {
     await tester.pumpWidget(const WarungPandaiApp());
     await tester.pumpAndSettle();
 
+    // Kartu sentimen ada di bawah lipatan viewport uji 800x600.
+    await tester.ensureVisible(find.text('Lihat riwayat'));
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('Lihat riwayat'));
     await tester.pumpAndSettle();
 

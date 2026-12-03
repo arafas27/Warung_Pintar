@@ -4,6 +4,7 @@ import '../../app/theme.dart';
 import '../../core/constants.dart';
 import '../../core/formatters.dart';
 import '../../data/static_data.dart';
+import '../../shared/widgets/app_bottom_nav.dart';
 import '../../shared/widgets/section_card.dart';
 import '../../shared/widgets/sentiment_pill.dart';
 import 'result_screen.dart';
@@ -53,55 +54,56 @@ class _SentimentScreenState extends State<SentimentScreen> {
     return SafeArea(
       bottom: false,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, kNavClearance),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text('Analisis Sentimen', style: AppText.h1),
             const SizedBox(height: 6),
             Text(
-              'Ketik atau tempel ulasan pelanggan, maksimal $kMaxReviewChars karakter.',
+              'Tempel ulasan pelanggan, AI menilai nadanya. Maksimal $kMaxReviewChars karakter.',
               style: AppText.bodySecondary,
             ),
             const SizedBox(height: 20),
 
-            TextField(
-              controller: _ctrl,
-              maxLines: 6,
-              maxLength: kMaxReviewChars,
-              style: AppText.body,
-              decoration: const InputDecoration(
-                hintText: 'Tulis ulasan pelanggan di sini...',
-                counterText: '',
-              ),
-            ),
-            const SizedBox(height: 6),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Text(formatCounter(panjang, kMaxReviewChars), style: AppText.label),
+            Stack(
+              children: <Widget>[
+                TextField(
+                  controller: _ctrl,
+                  minLines: 6,
+                  maxLines: 8,
+                  maxLength: kMaxReviewChars,
+                  style: AppText.body.copyWith(color: AppColors.textPrimary, fontSize: 15),
+                  decoration: const InputDecoration(
+                    hintText: 'Tulis ulasan pelanggan di sini...',
+                    counterText: '',
+                    contentPadding: EdgeInsets.fromLTRB(18, 18, 18, 36),
+                  ),
+                ),
+                Positioned(
+                  right: 16,
+                  bottom: 12,
+                  child: Text(formatCounter(panjang, kMaxReviewChars), style: AppText.caption),
+                ),
+              ],
             ),
             const SizedBox(height: 12),
 
-            Text('Contoh ulasan', style: AppText.label),
-            const SizedBox(height: 8),
             Wrap(
               spacing: 8,
+              runSpacing: 8,
               children: <Widget>[
-                ActionChip(
-                  label: const Text('Contoh positif'),
-                  onPressed: () => _isiContoh(StaticData.contohPositif),
-                  labelStyle: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
-                  backgroundColor: AppColors.surface,
-                  side: const BorderSide(color: AppColors.neutralSoft),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+                _ExampleChip(
+                  icon: Icons.sentiment_satisfied_alt_rounded,
+                  color: AppColors.mint,
+                  label: 'Contoh positif',
+                  onTap: () => _isiContoh(StaticData.contohPositif),
                 ),
-                ActionChip(
-                  label: const Text('Contoh negatif'),
-                  onPressed: () => _isiContoh(StaticData.contohNegatif),
-                  labelStyle: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
-                  backgroundColor: AppColors.surface,
-                  side: const BorderSide(color: AppColors.neutralSoft),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+                _ExampleChip(
+                  icon: Icons.sentiment_dissatisfied_rounded,
+                  color: AppColors.coral,
+                  label: 'Contoh negatif',
+                  onTap: () => _isiContoh(StaticData.contohNegatif),
                 ),
               ],
             ),
@@ -109,35 +111,84 @@ class _SentimentScreenState extends State<SentimentScreen> {
 
             FilledButton(
               onPressed: bisaAnalisis ? _analisis : null,
-              child: const Text('Analisis'),
-            ),
-            const SizedBox(height: 24),
-
-            Text('Analisis terakhir', style: AppText.label),
-            const SizedBox(height: 10),
-            for (final ReviewEntry r in StaticData.recentReviews.take(2))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: SectionCard(
-                  padding: const EdgeInsets.all(14),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      SentimentPill(label: r.label, compact: true),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          r.text,
-                          style: AppText.body,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Icon(Icons.auto_awesome_rounded, size: 19),
+                  SizedBox(width: 8),
+                  Text('Analisis'),
+                ],
               ),
+            ),
+            const SizedBox(height: 22),
+
+            SectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text('Analisis terakhir', style: AppText.cardTitle),
+                  const SizedBox(height: 6),
+                  for (final ReviewEntry r in StaticData.recentReviews.take(3))
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Row(
+                        children: <Widget>[
+                          SentimentDot(color: AppColors.sentimentColor(r.label)),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              r.text,
+                              style: AppText.bodySecondary.copyWith(color: AppColors.textSoft),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Text(formatTanggalPendek(r.date), style: AppText.caption),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ExampleChip extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String label;
+  final VoidCallback onTap;
+
+  const _ExampleChip({
+    required this.icon,
+    required this.color,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surfaceRaised,
+      shape: StadiumBorder(side: BorderSide(color: AppColors.border)),
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const StadiumBorder(),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(icon, size: 16, color: color),
+              const SizedBox(width: 6),
+              Text(label, style: const TextStyle(fontSize: 12.5, color: AppColors.textSoft)),
+            ],
+          ),
         ),
       ),
     );

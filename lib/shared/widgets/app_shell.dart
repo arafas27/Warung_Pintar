@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../app/app_state.dart';
-import '../../app/theme.dart';
 import '../../features/dashboard/dashboard_screen.dart';
 import '../../features/history/history_screen.dart';
 import '../../features/sales_input/sales_input_screen.dart';
 import '../../features/sentiment/sentiment_screen.dart';
 import 'app_bottom_nav.dart';
+import 'glow_background.dart';
 
 /// Kerangka aplikasi: 4 tab + bottom navigation.
 class AppShell extends StatefulWidget {
@@ -39,20 +39,23 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.bg,
-      body: IndexedStack(
-        index: _index,
-        children: const <Widget>[
-          DashboardScreen(),
-          SalesInputScreen(),
-          SentimentScreen(),
-          HistoryScreen(),
-        ],
-      ),
-      bottomNavigationBar: AppBottomNav(
-        currentIndex: _index,
-        onTap: (int i) => AppTab.go(i),
+    return GlowBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        extendBody: true,
+        body: IndexedStack(
+          index: _index,
+          children: const <Widget>[
+            DashboardScreen(),
+            SalesInputScreen(),
+            SentimentScreen(),
+            HistoryScreen(),
+          ],
+        ),
+        bottomNavigationBar: AppBottomNav(
+          currentIndex: _index,
+          onTap: (int i) => AppTab.go(i),
+        ),
       ),
     );
   }

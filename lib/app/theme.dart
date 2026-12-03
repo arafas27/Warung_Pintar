@@ -1,43 +1,65 @@
 import 'package:flutter/material.dart';
 
-/// Design token dari desain Figma.
-/// Acuan: vault "WarungPandai — Design Spec (Figma)".
+/// Font utama aplikasi (dibundel di assets/fonts/outfit).
+const String kFontFamily = 'Outfit';
+
+/// Design token — arah desain "Malam": gelap, premium, kartu kaca,
+/// aksen mint & ungu.
 class AppColors {
   const AppColors._();
 
-  static const bg = Color(0xFFF5F7F4);
-  static const surface = Color(0xFFFFFFFF);
+  // Latar & permukaan
+  static const bg = Color(0xFF07090D);
+  static const surface = Color(0x0BFFFFFF); // kaca 4.5%
+  static const surfaceStrong = Color(0xFF12151C);
+  static const surfaceRaised = Color(0x0FFFFFFF); // 6%
+  static const navBg = Color(0xE6161920);
 
-  static const textPrimary = Color(0xFF17231E);
-  static const textSecondary = Color(0xFF64706A);
+  static const border = Color(0x14FFFFFF); // 8%
+  static const borderStrong = Color(0x24FFFFFF);
 
-  static const primary = Color(0xFF17694F);
-  static const primaryAlt = Color(0xFF2F8A6C);
+  // Teks
+  static const textPrimary = Color(0xFFF1F3F8);
+  static const textSoft = Color(0xFFC9CEDA);
+  static const textSecondary = Color(0xFF8A90A0);
+  static const textFaint = Color(0xFF5C6272);
+  static const onAccent = Color(0xFF04130E);
 
-  static const greenSoft = Color(0xFFE3F1EA);
-  static const greenSoft2 = Color(0xFFCFE6DC);
-  static const greenSoft3 = Color(0xFFA9D4C1);
+  // Aksen
+  static const mint = Color(0xFF2DD4A0);
+  static const mintLight = Color(0xFF5EF0C0);
+  static const mintPale = Color(0xFF7EE8C6);
+  static const mintBg = Color(0x242DD4A0); // 14%
+  static const violet = Color(0xFF8168FF);
+  static const violetBg = Color(0x248168FF);
 
-  static const neutralSoft = Color(0xFFE3E8E4);
-  static const neutralSoft2 = Color(0xFFE9EEEA);
+  static const amber = Color(0xFFFFB547);
+  static const amberBg = Color(0x24FFB547);
+  static const coral = Color(0xFFFF6B6B);
+  static const coralBg = Color(0x24FF6B6B);
 
-  static const warning = Color(0xFFB45309);
-  static const warningBg = Color(0xFFFDF0DC);
-  static const warningAccent = Color(0xFFE0A43C);
+  static const primary = mint;
+  static const danger = coral;
 
-  static const danger = Color(0xFFB3261E);
-  static const dangerAlt = Color(0xFFD9645C);
-  static const dangerBg = Color(0xFFFBE6E4);
+  static const mintGradient = LinearGradient(
+    colors: <Color>[mint, mintPale],
+  );
 
-  /// Warna per label sentimen — sesuai aturan dokumen.
+  static const ringGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: <Color>[mint, violet],
+  );
+
+  /// Warna per label sentimen.
   static Color sentimentColor(String label) {
     switch (label.toLowerCase()) {
       case 'positif':
-        return primary;
+        return mint;
       case 'netral':
-        return warning;
+        return amber;
       case 'negatif':
-        return danger;
+        return coral;
       default:
         return textSecondary;
     }
@@ -46,111 +68,140 @@ class AppColors {
   static Color sentimentBg(String label) {
     switch (label.toLowerCase()) {
       case 'positif':
-        return greenSoft;
+        return mintBg;
       case 'netral':
-        return warningBg;
+        return amberBg;
       case 'negatif':
-        return dangerBg;
+        return coralBg;
       default:
-        return neutralSoft2;
+        return surfaceRaised;
+    }
+  }
+
+  static String sentimentEmoji(String label) {
+    switch (label.toLowerCase()) {
+      case 'positif':
+        return '😊';
+      case 'netral':
+        return '😐';
+      case 'negatif':
+        return '☹️';
+      default:
+        return '•';
     }
   }
 }
 
-/// Tipografi mengikuti skala desain.
-/// Catatan: font asli desain adalah Inter. Belum dibundel, jadi untuk
-/// sementara memakai font bawaan. Nanti tinggal tambahkan family Inter.
+/// Tipografi. Angka besar memakai bobot tipis (w300) + tebal (w700)
+/// untuk kesan "fintech".
 class AppText {
   const AppText._();
 
-  static const hero =
-      TextStyle(fontSize: 30, fontWeight: FontWeight.w700, color: AppColors.textPrimary, height: 1.15);
-  static const h1 =
-      TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.textPrimary, height: 1.2);
-  static const h2 =
-      TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.textPrimary, height: 1.2);
+  static const hero = TextStyle(
+      fontSize: 40, fontWeight: FontWeight.w300, color: AppColors.textPrimary, height: 1.1, letterSpacing: -1);
+  static const h1 = TextStyle(
+      fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.textPrimary, height: 1.2, letterSpacing: -0.5);
+  static const h2 = TextStyle(
+      fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.textPrimary, height: 1.2, letterSpacing: -0.3);
   static const h3 =
-      TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textPrimary, height: 1.2);
-  static const amountBig =
-      TextStyle(fontSize: 30, fontWeight: FontWeight.w700, color: AppColors.textPrimary, height: 1.05);
+      TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: AppColors.textPrimary, height: 1.2);
   static const amountMid =
-      TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.primary);
-  static const amountForm =
-      TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.primary);
+      TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.mintLight);
 
   static const cardTitle =
-      TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary);
+      TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary);
   static const value =
       TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: AppColors.textPrimary);
   static const body =
-      TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: AppColors.textPrimary, height: 1.45);
+      TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: AppColors.textSoft, height: 1.55);
   static const bodySecondary =
       TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: AppColors.textSecondary, height: 1.45);
   static const listTitle =
       TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary);
   static const label =
       TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textSecondary);
+  static const overline = TextStyle(
+      fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textSecondary, letterSpacing: 1.1);
   static const labelStrong =
       TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary);
   static const caption =
       TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.textSecondary);
-  static const button =
-      TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.2);
+  static const button = TextStyle(fontSize: 15, fontWeight: FontWeight.w700, height: 1.2);
 }
 
 ThemeData buildAppTheme() {
-  final scheme = ColorScheme.fromSeed(
-    seedColor: AppColors.primary,
-    brightness: Brightness.light,
+  final ColorScheme scheme = ColorScheme.fromSeed(
+    seedColor: AppColors.mint,
+    brightness: Brightness.dark,
   ).copyWith(
-    primary: AppColors.primary,
-    surface: AppColors.surface,
-    error: AppColors.danger,
+    primary: AppColors.mint,
+    onPrimary: AppColors.onAccent,
+    secondary: AppColors.violet,
+    surface: AppColors.surfaceStrong,
+    onSurface: AppColors.textPrimary,
+    error: AppColors.coral,
+  );
+
+  final OutlineInputBorder baseBorder = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(18),
+    borderSide: const BorderSide(color: AppColors.border),
   );
 
   return ThemeData(
     useMaterial3: true,
+    brightness: Brightness.dark,
+    fontFamily: kFontFamily,
     scaffoldBackgroundColor: AppColors.bg,
     colorScheme: scheme,
     splashFactory: InkSparkle.splashFactory,
+    textSelectionTheme: const TextSelectionThemeData(
+      cursorColor: AppColors.mintLight,
+      selectionColor: AppColors.mintBg,
+      selectionHandleColor: AppColors.mint,
+    ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        minimumSize: const Size.fromHeight(52),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        backgroundColor: AppColors.mint,
+        foregroundColor: AppColors.onAccent,
+        disabledBackgroundColor: AppColors.surfaceRaised,
+        disabledForegroundColor: AppColors.textFaint,
+        minimumSize: const Size.fromHeight(54),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         textStyle: AppText.button,
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.primary,
-        minimumSize: const Size.fromHeight(52),
-        side: const BorderSide(color: AppColors.greenSoft3, width: 1.2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        foregroundColor: AppColors.textPrimary,
+        minimumSize: const Size.fromHeight(54),
+        side: const BorderSide(color: AppColors.borderStrong),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         textStyle: AppText.button,
       ),
     ),
-    snackBarTheme: const SnackBarThemeData(
-      backgroundColor: AppColors.primary,
-      contentTextStyle: TextStyle(color: Colors.white, fontSize: 13),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: AppColors.surfaceStrong,
+      contentTextStyle: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
       behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: AppColors.borderStrong),
+      ),
+    ),
+    datePickerTheme: const DatePickerThemeData(
+      backgroundColor: AppColors.surfaceStrong,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: AppColors.surface,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.neutralSoft),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.neutralSoft),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+      hintStyle: const TextStyle(color: AppColors.textFaint),
+      prefixStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 15),
+      suffixStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+      border: baseBorder,
+      enabledBorder: baseBorder,
+      focusedBorder: baseBorder.copyWith(
+        borderSide: const BorderSide(color: AppColors.mintLight, width: 1.3),
       ),
     ),
   );

@@ -6,6 +6,9 @@ import '../../app/theme.dart';
 import '../../core/constants.dart';
 import '../../core/formatters.dart';
 import '../../data/static_data.dart';
+import '../../shared/widgets/app_bottom_nav.dart';
+import '../../shared/widgets/category_icons.dart';
+import '../../shared/widgets/section_card.dart';
 
 class SalesInputScreen extends StatefulWidget {
   const SalesInputScreen({super.key});
@@ -43,6 +46,11 @@ class _SalesInputScreenState extends State<SalesInputScreen> {
   int get _harga => int.tryParse(_hargaCtrl.text.trim()) ?? 0;
   int get _total => _jumlah * _harga;
 
+  void _ubahJumlah(int delta) {
+    final int baru = (_jumlah + delta).clamp(0, 99999);
+    _jumlahCtrl.text = baru.toString();
+  }
+
   Future<void> _pilihTanggal() async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -73,8 +81,8 @@ class _SalesInputScreenState extends State<SalesInputScreen> {
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
-        backgroundColor: AppColors.danger,
+        content: Text(message, style: const TextStyle(color: AppColors.textPrimary)),
+        backgroundColor: const Color(0xFF3A1618),
       ),
     );
   }
@@ -84,115 +92,226 @@ class _SalesInputScreenState extends State<SalesInputScreen> {
     return SafeArea(
       bottom: false,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, kNavClearance),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text('Input Penjualan', style: AppText.h1),
             const SizedBox(height: 6),
             Text('Catat penjualan harian untuk memperbarui prediksi.', style: AppText.bodySecondary),
+            const SizedBox(height: 20),
+
+            _TotalCard(total: _total, jumlah: _jumlah, harga: _harga),
             const SizedBox(height: 22),
 
-            // Tanggal
-            Text('Tanggal', style: AppText.label),
-            const SizedBox(height: 8),
-            InkWell(
-              borderRadius: BorderRadius.circular(14),
+            const _FieldLabel('Tanggal'),
+            SectionCard(
+              radius: 18,
               onTap: _pilihTanggal,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.neutralSoft),
-                ),
-                child: Row(
-                  children: <Widget>[
-                    Expanded(child: Text(formatTanggalPanjang(_tanggal), style: AppText.value)),
-                    const Icon(Icons.calendar_today_outlined, size: 18, color: AppColors.textSecondary),
-                  ],
-                ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+              child: Row(
+                children: <Widget>[
+                  const Icon(Icons.calendar_month_rounded, size: 19, color: AppColors.mintLight),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(formatTanggalPanjang(_tanggal), style: AppText.value)),
+                  const Icon(Icons.expand_more_rounded, size: 20, color: AppColors.textSecondary),
+                ],
               ),
             ),
             const SizedBox(height: 20),
 
-            // Kategori (chip, mengikuti desain)
-            Text('Kategori produk', style: AppText.label),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+            const _FieldLabel('Kategori produk'),
+            Row(
               children: <Widget>[
-                for (final String kategori in kCategories)
-                  ChoiceChip(
-                    label: Text(kategori),
-                    selected: _kategori == kategori,
-                    showCheckmark: false,
-                    onSelected: (_) => setState(() => _kategori = kategori),
-                    labelStyle: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: _kategori == kategori ? Colors.white : AppColors.textPrimary,
+                for (int i = 0; i < kCategories.length; i++) ...<Widget>[
+                  if (i > 0) const SizedBox(width: 8),
+                  Expanded(
+                    child: _CategoryTile(
+                      label: kCategories[i],
+                      icon: categoryIcon(kCategories[i]),
+                      selected: _kategori == kCategories[i],
+                      onTap: () => setState(() => _kategori = kCategories[i]),
                     ),
-                    selectedColor: AppColors.primary,
-                    backgroundColor: AppColors.surface,
-                    side: BorderSide(
-                      color: _kategori == kategori ? AppColors.primary : AppColors.neutralSoft,
-                    ),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
                   ),
+                ],
               ],
-            ),
-            const SizedBox(height: 22),
-
-            // Jumlah
-            Text('Jumlah terjual', style: AppText.label),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: _jumlahCtrl,
-              keyboardType: TextInputType.number,
-              inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
-              style: AppText.value,
-              decoration: const InputDecoration(suffixText: 'item'),
             ),
             const SizedBox(height: 20),
 
-            // Harga
-            Text('Harga satuan', style: AppText.label),
-            const SizedBox(height: 8),
+            const _FieldLabel('Jumlah terjual'),
+            Row(
+              children: <Widget>[
+                _StepButton(icon: Icons.remove_rounded, onTap: () => _ubahJumlah(-1)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextFormField(
+                    controller: _jumlahCtrl,
+                    keyboardType: TextInputType.number,
+                    textAlign: TextAlign.center,
+                    inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                    decoration: const InputDecoration(suffixText: 'item'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                _StepButton(icon: Icons.add_rounded, onTap: () => _ubahJumlah(1)),
+              ],
+            ),
+            const SizedBox(height: 20),
+
+            const _FieldLabel('Harga satuan'),
             TextFormField(
               controller: _hargaCtrl,
               keyboardType: TextInputType.number,
               inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
-              style: AppText.value,
-              decoration: const InputDecoration(prefixText: 'Rp '),
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+              decoration: const InputDecoration(prefixText: 'Rp  '),
             ),
-            const SizedBox(height: 22),
-
-            // Total
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.greenSoft,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Row(
-                children: <Widget>[
-                  const Expanded(
-                    child: Text('Total penjualan', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.primary)),
-                  ),
-                  Text(formatRupiah(_total), style: AppText.amountForm),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 26),
 
             FilledButton(
               onPressed: _simpan,
-              child: const Text('Simpan Penjualan'),
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Icon(Icons.check_rounded, size: 20),
+                  SizedBox(width: 8),
+                  Text('Simpan Penjualan'),
+                ],
+              ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TotalCard extends StatelessWidget {
+  final int total;
+  final int jumlah;
+  final int harga;
+
+  const _TotalCard({required this.total, required this.jumlah, required this.harga});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.mint.withAlpha(0x55)),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[AppColors.mint.withAlpha(0x2E), AppColors.violet.withAlpha(0x1F)],
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text('Total penjualan', style: AppText.label.copyWith(color: AppColors.textSoft)),
+          const SizedBox(height: 6),
+          Text(
+            formatRupiah(total),
+            style: const TextStyle(
+              fontSize: 32,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+              letterSpacing: -0.8,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '$jumlah item × ${formatRupiah(harga)}',
+            style: AppText.caption.copyWith(color: AppColors.mintLight),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FieldLabel extends StatelessWidget {
+  final String text;
+
+  const _FieldLabel(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 9),
+      child: Text(text, style: AppText.label),
+    );
+  }
+}
+
+class _CategoryTile extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _CategoryTile({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.mint : AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: selected ? AppColors.mint : AppColors.border),
+        ),
+        child: Column(
+          children: <Widget>[
+            Icon(icon, size: 22, color: selected ? AppColors.onAccent : AppColors.textSoft),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: selected ? AppColors.onAccent : AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StepButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _StepButton({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surfaceRaised,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: SizedBox(
+          width: 56,
+          height: 58,
+          child: Icon(icon, color: AppColors.mintLight),
         ),
       ),
     );
