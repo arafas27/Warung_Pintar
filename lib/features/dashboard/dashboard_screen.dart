@@ -562,7 +562,7 @@ class _SentimentCard extends StatelessWidget {
                     child: Text('Sentimen ulasan', style: AppText.cardTitle),
                   ),
                   GestureDetector(
-                    onTap: () => AppTab.go(AppTab.history),
+                    onTap: () => AppTab.goHistory(AppTab.historySentiment),
                     child: Text(
                       'Lihat riwayat',
                       style: AppText.label.copyWith(

@@ -34,11 +34,26 @@ class _HistoryScreenState extends State<HistoryScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(
+      length: 3,
+      vsync: this,
+      initialIndex: AppTab.historyTab.value,
+    );
+    _tabController.addListener(_rememberTab);
+    AppTab.historyTab.addListener(_openRequestedTab);
+  }
+
+  void _rememberTab() => AppTab.historyTab.value = _tabController.index;
+
+  void _openRequestedTab() {
+    if (_tabController.index != AppTab.historyTab.value) {
+      _tabController.index = AppTab.historyTab.value;
+    }
   }
 
   @override
   void dispose() {
+    AppTab.historyTab.removeListener(_openRequestedTab);
     _tabController.dispose();
     super.dispose();
   }

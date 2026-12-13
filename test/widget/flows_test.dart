@@ -25,6 +25,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     SalesStore.instance.resetToSeed();
     AppTab.go(AppTab.dashboard);
+    AppTab.historyTab.value = AppTab.historySales;
   });
 
   group('Input Penjualan', () {
@@ -216,6 +217,44 @@ void main() {
       expect(find.text('34'), findsOneWidget);
       expect(find.text('10'), findsOneWidget);
       expect(find.text('6'), findsOneWidget);
+    });
+
+    testWidgets('"Lihat riwayat" di kartu sentimen Beranda membuka sub-tab Sentimen', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(const WarungPandaiApp());
+      await tester.pumpAndSettle();
+
+      // Buka Riwayat dulu (default: Penjualan), lalu kembali ke Beranda.
+      await tester.tap(find.text('Riwayat'));
+      await tester.pumpAndSettle();
+      expect(AppTab.historyTab.value, AppTab.historySales);
+      AppTab.go(AppTab.dashboard);
+      await tester.pumpAndSettle();
+
+      Future<void> lihatRiwayat() async {
+        await tester.scrollUntilVisible(
+          find.text('Lihat riwayat'),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.ensureVisible(find.text('Lihat riwayat'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Lihat riwayat'));
+        await tester.pumpAndSettle();
+      }
+
+      await lihatRiwayat();
+      expect(AppTab.index.value, AppTab.history);
+      expect(find.text('Analisis terbaru'), findsOneWidget);
+
+      // Pindah sendiri ke Penjualan, lalu pakai tombol itu lagi: tetap ke Sentimen.
+      await tester.tap(find.widgetWithText(Tab, 'Penjualan'));
+      await tester.pumpAndSettle();
+      AppTab.go(AppTab.dashboard);
+      await tester.pumpAndSettle();
+      await lihatRiwayat();
+      expect(find.text('Analisis terbaru'), findsOneWidget);
     });
   });
 }

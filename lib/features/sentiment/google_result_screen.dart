@@ -93,7 +93,7 @@ class _GoogleResultScreenState extends State<GoogleResultScreen> {
             label: 'Lihat Riwayat',
             onPressed: () {
               Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);
-              AppTab.go(AppTab.history);
+              AppTab.goHistory(AppTab.historySentiment);
             },
           ),
         ),

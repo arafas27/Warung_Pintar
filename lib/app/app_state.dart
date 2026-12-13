@@ -16,4 +16,18 @@ class AppTab {
   static final ValueNotifier<int> index = ValueNotifier<int>(dashboard);
 
   static void go(int i) => index.value = i;
+
+  // Sub-tab di dalam Riwayat.
+  static const int historySales = 0;
+  static const int historyPrediction = 1;
+  static const int historySentiment = 2;
+
+  /// Sub-tab Riwayat yang sedang aktif (ikut diperbarui saat pengguna menggeser).
+  static final ValueNotifier<int> historyTab = ValueNotifier<int>(historySales);
+
+  /// Pindah ke Riwayat dan langsung buka sub-tab [sub].
+  static void goHistory(int sub) {
+    historyTab.value = sub;
+    go(history);
+  }
 }

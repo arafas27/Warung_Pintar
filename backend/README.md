@@ -1,15 +1,64 @@
-# Backend WarungPandai (perantara SerpApi)
+# Backend WarungPandai
 
-Fungsi serverless kecil di Vercel. Tugasnya hanya meneruskan permintaan ke SerpApi
-supaya **API key tidak ada di dalam aplikasi**. Tidak ada database, login, atau ML —
-analisis sentimen tetap berjalan di HP.
+Fungsi serverless kecil di Vercel. Tugasnya meneruskan permintaan ke layanan luar supaya
+**API key tidak ada di dalam aplikasi**. Tidak ada database, login, atau ML; analisis
+sentimen tetap berjalan di HP.
 
-| Endpoint | Fungsi | Biaya kuota SerpApi |
+Alamat produksi: `https://warungpandai-api.vercel.app`
+
+## Endpoint
+
+| Endpoint | Fungsi | Biaya |
 |---|---|---|
-| `GET /api/places?q=nama warung` | Cari tempat di Google Maps → `dataId` | 1 pencarian |
-| `GET /api/reviews?data_id=…&pages=1` | Ambil ulasan terbaru (maks. 3 halaman) | 1 pencarian per halaman |
+| `GET /api/places?q=nama warung` | Cari tempat di Google Maps, hasil berisi `dataId` (maks. 8) | 1 pencarian SerpApi |
+| `GET /api/reviews?data_id=…` | Ulasan, terbaru dulu | 1 pencarian SerpApi per halaman |
+| `GET /api/holidays?year=2026` | Tanggal merah dan cuti bersama Indonesia | Gratis |
 
-Hasil yang sama dilayani CDN Vercel selama 1 jam (`s-maxage=3600`), jadi tidak memakai kuota lagi.
+Parameter tambahan `/api/reviews`:
+
+- `days=90`: hanya ulasan dalam N hari terakhir.
+- `pages=1`: batasi jumlah halaman (maks. 8 per permintaan).
+- `page_token=…`: lanjutkan dari `nextPageToken` jawaban sebelumnya. `null` berarti sudah habis.
+
+Ulasan tanpa teks dibuang. Halaman pertama berisi sekitar 10 ulasan, berikutnya sekitar 20.
+
+Sumber kalender: Google Calendar ("Hari Libur Nasional di Indonesia"). Bila gagal atau kunci
+tidak diisi, dipakai `api-harilibur.vercel.app` sebagai cadangan. Jawaban menyertakan `source`.
+
+Jawaban di-cache CDN Vercel selama 1 jam (`s-maxage=3600`), jadi permintaan yang sama
+tidak memakai kuota lagi.
+
+## Environment Variables
+
+| Nama | Wajib | Isi |
+|---|---|---|
+| `SERPAPI_KEY` | ya | Key dari serpapi.com |
+| `GOOGLE_CALENDAR_KEY` | tidak | API key Google Cloud, dibatasi ke Google Calendar API |
+| `ALLOWED_DATA_IDS` | tidak | Daftar `data_id` yang boleh diambil, dipisah koma. Kosong = semua tempat |
+| `ALLOW_ORIGIN` | tidak | Asal web yang diizinkan (bawaan `*`) |
+
+Isi lewat terminal supaya key tidak tersimpan di berkas mana pun:
+
+```powershell
+npx vercel env add SERPAPI_KEY production --sensitive
+```
+
+## Deploy
+
+```powershell
+cd backend
+npx vercel deploy --prod
+```
+
+Perubahan environment variable baru berlaku setelah deploy ulang. Pertama kali, `npx vercel`
+akan meminta login dan membuat proyek.
+
+## Pembatasan pemakaian
+
+Endpoint ini terbuka (tanpa login). Di produksi dipasang aturan Vercel Firewall **10 permintaan
+per menit per IP**. Aturan itu diatur di dashboard Vercel, tidak ada di kode, jadi perlu dibuat
+lagi bila proyek dipindah. Siapa pun yang tahu alamatnya tetap bisa memakai kuota SerpApi;
+`ALLOWED_DATA_IDS` bisa dipakai bila hanya tempat tertentu yang boleh.
 
 ## Coba lokal tanpa API key
 
@@ -18,7 +67,8 @@ cd backend
 $env:MOCK = "1"; node dev-server.js
 ```
 
-Lalu jalankan aplikasi dengan `--dart-define=REVIEWS_API_URL=http://localhost:3000`.
+Server berjalan di `http://localhost:3000` dengan data contoh untuk `/api/places` dan
+`/api/reviews`. Arahkan aplikasi dengan `--dart-define=REVIEWS_API_URL=http://localhost:3000`.
 
 ## Uji
 
@@ -27,20 +77,7 @@ cd backend
 node --test
 ```
 
-## Deploy ke Vercel
-
-1. `cd backend` lalu `npx vercel` (pertama kali: login dan buat proyek; **Root Directory = `backend`**).
-2. Di dashboard Vercel → Settings → Environment Variables, isi:
-   - `SERPAPI_KEY` — key dari serpapi.com (**wajib**, jangan masuk ke Git).
-   - `ALLOWED_DATA_IDS` — daftar `data_id` yang boleh diambil, dipisah koma (**sangat disarankan**, supaya kuota tidak dipakai untuk tempat lain).
-   - `ALLOW_ORIGIN` — opsional, mis. alamat versi web aplikasi (bawaan `*`).
-3. `npx vercel --prod`, lalu catat alamatnya (mis. `https://warungpandai-api.vercel.app`).
-4. Build aplikasi dengan alamat itu:
-   `flutter build web --release --dart-define=REVIEWS_API_URL=https://warungpandai-api.vercel.app`
-   (APK: `flutter build apk --dart-define=…`).
-
 ## Catatan
 
-- Struktur respons SerpApi dibaca dari dokumentasinya; belum diuji dengan key asli. Setelah key ada,
-  cek satu kali bahwa teks ulasan (`snippet`) terisi dengan benar.
-- SerpApi mengambil data dari halaman Google (bukan API resmi Google).
+SerpApi mengambil data dari halaman Google, bukan API resmi Google, jadi bentuk datanya bisa
+berubah sewaktu-waktu.
