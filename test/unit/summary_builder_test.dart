@@ -4,7 +4,10 @@ import 'package:warungpandai/core/summary_builder.dart';
 void main() {
   group('buildSummary — rule based', () {
     test('positif + kata "enak" menyebut rasa makanan', () {
-      final String hasil = buildSummary('Positif', 'Ayam gepreknya enak sekali');
+      final String hasil = buildSummary(
+        'Positif',
+        'Ayam gepreknya enak sekali',
+      );
       expect(hasil.toLowerCase(), contains('rasa makanan'));
       expect(hasil, startsWith('Pelanggan puas'));
     });

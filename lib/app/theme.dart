@@ -41,9 +41,7 @@ class AppColors {
   static const primary = mint;
   static const danger = coral;
 
-  static const mintGradient = LinearGradient(
-    colors: <Color>[mint, mintPale],
-  );
+  static const mintGradient = LinearGradient(colors: <Color>[mint, mintPale]);
 
   static const ringGradient = LinearGradient(
     begin: Alignment.topLeft,
@@ -98,49 +96,106 @@ class AppText {
   const AppText._();
 
   static const hero = TextStyle(
-      fontSize: 40, fontWeight: FontWeight.w300, color: AppColors.textPrimary, height: 1.1, letterSpacing: -1);
+    fontSize: 40,
+    fontWeight: FontWeight.w300,
+    color: AppColors.textPrimary,
+    height: 1.1,
+    letterSpacing: -1,
+  );
   static const h1 = TextStyle(
-      fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.textPrimary, height: 1.2, letterSpacing: -0.5);
+    fontSize: 26,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textPrimary,
+    height: 1.2,
+    letterSpacing: -0.5,
+  );
   static const h2 = TextStyle(
-      fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.textPrimary, height: 1.2, letterSpacing: -0.3);
-  static const h3 =
-      TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: AppColors.textPrimary, height: 1.2);
-  static const amountMid =
-      TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.mintLight);
+    fontSize: 22,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textPrimary,
+    height: 1.2,
+    letterSpacing: -0.3,
+  );
+  static const h3 = TextStyle(
+    fontSize: 17,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+    height: 1.2,
+  );
+  static const amountMid = TextStyle(
+    fontSize: 15,
+    fontWeight: FontWeight.w700,
+    color: AppColors.mintLight,
+  );
 
-  static const cardTitle =
-      TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary);
-  static const value =
-      TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: AppColors.textPrimary);
-  static const body =
-      TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: AppColors.textSoft, height: 1.55);
-  static const bodySecondary =
-      TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: AppColors.textSecondary, height: 1.45);
-  static const listTitle =
-      TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary);
-  static const label =
-      TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textSecondary);
+  static const cardTitle = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+  );
+  static const value = TextStyle(
+    fontSize: 15,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textPrimary,
+  );
+  static const body = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textSoft,
+    height: 1.55,
+  );
+  static const bodySecondary = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textSecondary,
+    height: 1.45,
+  );
+  static const listTitle = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+  );
+  static const label = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textSecondary,
+  );
   static const overline = TextStyle(
-      fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textSecondary, letterSpacing: 1.1);
-  static const labelStrong =
-      TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary);
-  static const caption =
-      TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.textSecondary);
-  static const button = TextStyle(fontSize: 15, fontWeight: FontWeight.w700, height: 1.2);
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textSecondary,
+    letterSpacing: 1.1,
+  );
+  static const labelStrong = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+  );
+  static const caption = TextStyle(
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textSecondary,
+  );
+  static const button = TextStyle(
+    fontSize: 15,
+    fontWeight: FontWeight.w700,
+    height: 1.2,
+  );
 }
 
 ThemeData buildAppTheme() {
-  final ColorScheme scheme = ColorScheme.fromSeed(
-    seedColor: AppColors.mint,
-    brightness: Brightness.dark,
-  ).copyWith(
-    primary: AppColors.mint,
-    onPrimary: AppColors.onAccent,
-    secondary: AppColors.violet,
-    surface: AppColors.surfaceStrong,
-    onSurface: AppColors.textPrimary,
-    error: AppColors.coral,
-  );
+  final ColorScheme scheme =
+      ColorScheme.fromSeed(
+        seedColor: AppColors.mint,
+        brightness: Brightness.dark,
+      ).copyWith(
+        primary: AppColors.mint,
+        onPrimary: AppColors.onAccent,
+        secondary: AppColors.violet,
+        surface: AppColors.surfaceStrong,
+        onSurface: AppColors.textPrimary,
+        error: AppColors.coral,
+      );
 
   final OutlineInputBorder baseBorder = OutlineInputBorder(
     borderRadius: BorderRadius.circular(18),
@@ -181,7 +236,10 @@ ThemeData buildAppTheme() {
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: AppColors.surfaceStrong,
-      contentTextStyle: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
+      contentTextStyle: const TextStyle(
+        color: AppColors.textPrimary,
+        fontSize: 13,
+      ),
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
@@ -195,8 +253,14 @@ ThemeData buildAppTheme() {
       filled: true,
       fillColor: AppColors.surface,
       hintStyle: const TextStyle(color: AppColors.textFaint),
-      prefixStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 15),
-      suffixStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+      prefixStyle: const TextStyle(
+        color: AppColors.textSecondary,
+        fontSize: 15,
+      ),
+      suffixStyle: const TextStyle(
+        color: AppColors.textSecondary,
+        fontSize: 13,
+      ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
       border: baseBorder,
       enabledBorder: baseBorder,

@@ -36,7 +36,11 @@ class TrendLineChart extends StatelessWidget {
             children: <Widget>[
               for (final String l in labels!)
                 Expanded(
-                  child: Text(l, textAlign: TextAlign.center, style: AppText.caption),
+                  child: Text(
+                    l,
+                    textAlign: TextAlign.center,
+                    style: AppText.caption,
+                  ),
                 ),
             ],
           ),
@@ -57,8 +61,14 @@ class _TrendPainter extends CustomPainter {
     if (values.length < 2) return;
 
     final int maxValue = values.reduce(math.max);
-    final int minValue = values.reduce(math.min);
-    final double span = (maxValue - minValue) == 0 ? 1 : (maxValue - minValue).toDouble();
+    // Sumbu bawah minimal 60% dari puncak, supaya selisih kecil tidak tampak dramatis.
+    final int minValue = math.min(
+      values.reduce(math.min),
+      (maxValue * 0.6).round(),
+    );
+    final double span = (maxValue - minValue) == 0
+        ? 1
+        : (maxValue - minValue).toDouble();
     final double topPad = peakLabel != null ? 26 : 10;
     const double bottomPad = 8;
     final double usable = size.height - topPad - bottomPad;
@@ -67,7 +77,10 @@ class _TrendPainter extends CustomPainter {
     final double col = size.width / values.length;
     final List<Offset> pts = <Offset>[
       for (int i = 0; i < values.length; i++)
-        Offset(col * i + col / 2, topPad + usable - ((values[i] - minValue) / span) * usable),
+        Offset(
+          col * i + col / 2,
+          topPad + usable - ((values[i] - minValue) / span) * usable,
+        ),
     ];
 
     // Garis bantu putus-putus
@@ -100,7 +113,10 @@ class _TrendPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: <Color>[AppColors.mint.withAlpha(0x5A), AppColors.mint.withAlpha(0)],
+          colors: <Color>[
+            AppColors.mint.withAlpha(0x5A),
+            AppColors.mint.withAlpha(0),
+          ],
         ).createShader(Offset.zero & size),
     );
 
@@ -115,7 +131,11 @@ class _TrendPainter extends CustomPainter {
     );
 
     final Offset peak = pts[values.indexOf(maxValue)];
-    canvas.drawCircle(peak, 7, Paint()..color = AppColors.mintLight.withAlpha(0x40));
+    canvas.drawCircle(
+      peak,
+      7,
+      Paint()..color = AppColors.mintLight.withAlpha(0x40),
+    );
     canvas.drawCircle(peak, 4.5, Paint()..color = AppColors.bg);
     canvas.drawCircle(
       peak,
@@ -139,7 +159,10 @@ class _TrendPainter extends CustomPainter {
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      final double x = (peak.dx - tp.width / 2).clamp(0.0, size.width - tp.width);
+      final double x = (peak.dx - tp.width / 2).clamp(
+        0.0,
+        size.width - tp.width,
+      );
       tp.paint(canvas, Offset(x, peak.dy - tp.height - 10));
     }
 

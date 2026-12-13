@@ -28,7 +28,11 @@ class AppBottomNav extends StatelessWidget {
   static const List<_NavItem> _items = <_NavItem>[
     _NavItem(Icons.home_outlined, Icons.home_rounded, 'Beranda'),
     _NavItem(Icons.add_rounded, Icons.add_rounded, 'Input'),
-    _NavItem(Icons.chat_bubble_outline_rounded, Icons.chat_bubble_rounded, 'Sentimen'),
+    _NavItem(
+      Icons.chat_bubble_outline_rounded,
+      Icons.chat_bubble_rounded,
+      'Sentimen',
+    ),
     _NavItem(Icons.insights_outlined, Icons.insights_rounded, 'Riwayat'),
   ];
 
@@ -46,7 +50,11 @@ class AppBottomNav extends StatelessWidget {
             borderRadius: BorderRadius.circular(999),
             border: Border.all(color: AppColors.border),
             boxShadow: const <BoxShadow>[
-              BoxShadow(color: Color(0x99000000), blurRadius: 24, offset: Offset(0, 8)),
+              BoxShadow(
+                color: Color(0x99000000),
+                blurRadius: 24,
+                offset: Offset(0, 8),
+              ),
             ],
           ),
           child: Row(
@@ -71,7 +79,11 @@ class _NavButton extends StatelessWidget {
   final bool active;
   final VoidCallback onTap;
 
-  const _NavButton({required this.item, required this.active, required this.onTap});
+  const _NavButton({
+    required this.item,
+    required this.active,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +109,11 @@ class _NavButton extends StatelessWidget {
                   const SizedBox(width: 7),
                   Text(
                     item.label,
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: fg),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: fg,
+                    ),
                   ),
                 ],
               )
@@ -113,7 +129,11 @@ class _NavButton extends StatelessWidget {
                       maxLines: 1,
                       softWrap: false,
                       overflow: TextOverflow.visible,
-                      style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w500, color: fg),
+                      style: TextStyle(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w500,
+                        color: fg,
+                      ),
                     ),
                   ],
                 ),

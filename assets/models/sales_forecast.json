@@ -1,0 +1,51 @@
+{
+  "model": "linreg_ratio_v1",
+  "target": "sales / rolling_mean_7",
+  "features": [
+    "intercept",
+    "lag1_ratio",
+    "lag7_ratio",
+    "dow_norm",
+    "is_weekend",
+    "is_holiday",
+    "month_norm"
+  ],
+  "coef": [
+    0.200372,
+    0.450179,
+    0.345492,
+    0.077835,
+    -0.053947,
+    0.323485,
+    -0.062009
+  ],
+  "fixed_holidays": [
+    [
+      1,
+      1
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      8,
+      17
+    ],
+    [
+      12,
+      25
+    ]
+  ],
+  "min_days": 7,
+  "metrics": {
+    "mape_daily": 18.48,
+    "mape_daily_seasonal_naive": 19.9,
+    "mape_daily_ma7": 21.24,
+    "error_weekly_total": 13.29
+  }
+}

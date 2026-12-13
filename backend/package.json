@@ -1,0 +1,11 @@
+{
+  "name": "warungpandai-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Perantara tipis ke SerpApi supaya API key tidak ada di aplikasi.",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "dev": "node dev-server.js",
+    "test": "node --test"
+  }
+}

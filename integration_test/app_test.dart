@@ -3,6 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:warungpandai/app/app.dart';
 import 'package:warungpandai/app/app_state.dart';
+import 'package:warungpandai/core/formatters.dart';
+import 'package:warungpandai/data/sales_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// E2E test — menjalankan alur nyata di aplikasi.
 ///
@@ -12,14 +15,18 @@ import 'package:warungpandai/app/app_state.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() => AppTab.go(AppTab.dashboard));
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    SalesStore.instance.resetToSeed();
+    AppTab.go(AppTab.dashboard);
+  });
 
   testWidgets('E2E-1: Dashboard tampil lengkap', (WidgetTester tester) async {
     await tester.pumpWidget(const WarungPandaiApp());
     await tester.pumpAndSettle();
 
     expect(find.text('Warung Bu Sari'), findsOneWidget);
-    expect(find.text('Rp 4.280.000'), findsOneWidget);
+    expect(find.text(formatRupiah(SalesStore.instance.weekTotal)), findsOneWidget);
     expect(find.text('Aksi Cepat'), findsOneWidget);
   });
 
@@ -32,38 +39,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Catat penjualan harian untuk memperbarui prediksi.'), findsOneWidget);
 
-    // 2. Isi jumlah dan harga
-    await tester.enterText(find.byType(TextFormField).at(0), '10');
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField).at(1), '5000');
+    // 2. Mode Cepat: isi omzet hari ini
+    await tester.enterText(find.byType(TextFormField).first, '50000');
     await tester.pumpAndSettle();
 
     // 3. Total harus terhitung otomatis
     expect(find.text('Rp 50.000'), findsOneWidget);
 
     // 4. Simpan
+    await tester.ensureVisible(find.text('Simpan Penjualan'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Simpan Penjualan'));
     await tester.pumpAndSettle();
 
-    // 5. Kembali ke Dashboard
+    // 5. Kembali ke Dashboard, hari ini sudah tercatat
     expect(AppTab.index.value, AppTab.dashboard);
     expect(find.text('Total penjualan minggu ini'), findsOneWidget);
+    expect(SalesStore.instance.saleOn(SalesStore.today)?.total, 50000);
   });
 
-  testWidgets('E2E-3: validasi menolak jumlah 0', (WidgetTester tester) async {
+  testWidgets('E2E-3: validasi menolak total 0', (WidgetTester tester) async {
     await tester.pumpWidget(const WarungPandaiApp());
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Input'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextFormField).at(0), '0');
+    await tester.ensureVisible(find.text('Simpan Penjualan'));
     await tester.pumpAndSettle();
-
     await tester.tap(find.text('Simpan Penjualan'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Jumlah harus lebih dari 0'), findsOneWidget);
+    expect(find.text('Total penjualan harus lebih dari 0'), findsOneWidget);
   });
 
   testWidgets('E2E-4: analisis ulasan positif sampai simpan', (WidgetTester tester) async {

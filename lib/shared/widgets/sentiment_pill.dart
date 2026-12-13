@@ -61,7 +61,9 @@ class SentimentDot extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         shape: BoxShape.circle,
-        boxShadow: <BoxShadow>[BoxShadow(color: color.withAlpha(0x66), blurRadius: 6)],
+        boxShadow: <BoxShadow>[
+          BoxShadow(color: color.withAlpha(0x66), blurRadius: 6),
+        ],
       ),
     );
   }

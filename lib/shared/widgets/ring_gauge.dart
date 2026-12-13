@@ -71,5 +71,6 @@ class _RingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _RingPainter old) => old.value != value || old.stroke != stroke;
+  bool shouldRepaint(covariant _RingPainter old) =>
+      old.value != value || old.stroke != stroke;
 }

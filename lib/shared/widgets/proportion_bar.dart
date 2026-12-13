@@ -18,19 +18,33 @@ class ProportionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final int total = values.fold<int>(0, (int a, int b) => a + b);
-    const List<Color> colors = <Color>[AppColors.mint, AppColors.amber, AppColors.coral];
+    const List<Color> colors = <Color>[
+      AppColors.mint,
+      AppColors.amber,
+      AppColors.coral,
+    ];
+
+    // Segmen bernilai 0 dilewati (Expanded dengan flex 0 membuat seluruh bar hilang).
+    final List<int> shown = <int>[
+      for (int i = 0; i < values.length; i++)
+        if (total == 0 || values[i] > 0) i,
+    ];
 
     return SizedBox(
       height: height,
       child: Row(
+        // stretch: tinggi segmen harus ketat (kotak tanpa isi kalau tidak jadi 0).
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          for (int i = 0; i < values.length; i++) ...<Widget>[
-            if (i > 0) SizedBox(width: gap),
+          for (int k = 0; k < shown.length; k++) ...<Widget>[
+            if (k > 0) SizedBox(width: gap),
             Expanded(
-              flex: total == 0 ? 1 : values[i],
+              flex: total == 0 ? 1 : values[shown[k]],
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: colors[i % colors.length],
+                  color: total == 0
+                      ? AppColors.surfaceRaised
+                      : colors[shown[k] % colors.length],
                   borderRadius: BorderRadius.circular(height),
                 ),
               ),
@@ -48,7 +62,12 @@ class ScoreBar extends StatelessWidget {
   final int value;
   final Color color;
 
-  const ScoreBar({super.key, required this.label, required this.value, required this.color});
+  const ScoreBar({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +89,11 @@ class ScoreBar extends StatelessWidget {
           ),
           SizedBox(
             width: 44,
-            child: Text('$value%', textAlign: TextAlign.right, style: AppText.labelStrong),
+            child: Text(
+              '$value%',
+              textAlign: TextAlign.right,
+              style: AppText.labelStrong,
+            ),
           ),
         ],
       ),

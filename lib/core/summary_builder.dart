@@ -14,11 +14,24 @@ class KeywordRule {
 
 const Map<String, List<KeywordRule>> _rules = <String, List<KeywordRule>>{
   'negatif': <KeywordRule>[
-    KeywordRule(<String>['terlambat', 'telat', 'lama'], 'keterlambatan pesanan'),
-    KeywordRule(<String>['dingin', 'basi', 'mentah'], 'suhu dan kualitas makanan'),
+    KeywordRule(<String>[
+      'terlambat',
+      'telat',
+      'lama',
+    ], 'keterlambatan pesanan'),
+    KeywordRule(<String>[
+      'dingin',
+      'basi',
+      'mentah',
+    ], 'suhu dan kualitas makanan'),
     KeywordRule(<String>['mahal', 'kemahalan'], 'harga yang dirasa mahal'),
     KeywordRule(<String>['kotor', 'jorok'], 'kebersihan tempat'),
-    KeywordRule(<String>['jelek', 'buruk', 'kecewa', 'mengecewakan'], 'pengalaman yang mengecewakan'),
+    KeywordRule(<String>[
+      'jelek',
+      'buruk',
+      'kecewa',
+      'mengecewakan',
+    ], 'pengalaman yang mengecewakan'),
   ],
   'positif': <KeywordRule>[
     KeywordRule(<String>['cepat', 'sigap'], 'kecepatan layanan'),
@@ -52,7 +65,9 @@ String buildSummary(String label, String reviewText) {
         : 'Pelanggan kecewa dengan pengalaman ini.';
   }
 
-  final String joined = matched.length == 1 ? matched.first : '${matched[0]} dan ${matched[1]}';
+  final String joined = matched.length == 1
+      ? matched.first
+      : '${matched[0]} dan ${matched[1]}';
 
   return key == 'positif'
       ? 'Pelanggan puas dengan $joined.'

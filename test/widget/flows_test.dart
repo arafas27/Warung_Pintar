@@ -1,47 +1,127 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:warungpandai/app/app.dart';
 import 'package:warungpandai/app/app_state.dart';
+import 'package:warungpandai/data/sales_models.dart';
+import 'package:warungpandai/data/sales_store.dart';
+
+Future<void> _bukaInput(WidgetTester tester) async {
+  await tester.pumpWidget(const WarungPandaiApp());
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Input'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _simpan(WidgetTester tester) async {
+  await tester.ensureVisible(find.text('Simpan Penjualan'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Simpan Penjualan'));
+  await tester.pumpAndSettle();
+}
 
 void main() {
-  setUp(() => AppTab.go(AppTab.dashboard));
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    SalesStore.instance.resetToSeed();
+    AppTab.go(AppTab.dashboard);
+  });
 
   group('Input Penjualan', () {
-    testWidgets('menampilkan form dan total otomatis', (WidgetTester tester) async {
-      await tester.pumpWidget(const WarungPandaiApp());
-      await tester.pumpAndSettle();
+    testWidgets('mode Cepat: tombol nominal menambah total', (
+      WidgetTester tester,
+    ) async {
+      await _bukaInput(tester);
 
-      await tester.tap(find.text('Input'));
-      await tester.pumpAndSettle();
+      expect(find.text('Cepat'), findsOneWidget);
+      expect(find.text('Rp 0'), findsOneWidget);
 
-      // 24 item x Rp 12.000 = Rp 288.000 (data contoh)
-      expect(find.text('Rp 288.000'), findsOneWidget);
-      expect(find.text('Makanan'), findsOneWidget);
+      await tester.tap(find.text('+10rb'));
+      await tester.tap(find.text('+5rb'));
+      await tester.pump();
+
+      expect(find.text('Rp 15.000'), findsOneWidget);
     });
 
-    testWidgets('jumlah 0 ditolak dengan pesan validasi', (WidgetTester tester) async {
-      await tester.pumpWidget(const WarungPandaiApp());
+    testWidgets('total 0 ditolak dengan pesan validasi', (
+      WidgetTester tester,
+    ) async {
+      await _bukaInput(tester);
+      await _simpan(tester);
+
+      expect(find.text('Total penjualan harus lebih dari 0'), findsOneWidget);
+      expect(SalesStore.instance.saleOn(SalesStore.today), isNull);
+    });
+
+    testWidgets('mode Cepat tersimpan ke catatan hari ini', (
+      WidgetTester tester,
+    ) async {
+      await _bukaInput(tester);
+
+      await tester.enterText(find.byType(TextFormField).first, '450000');
+      await tester.pump();
+      expect(find.text('Rp 450.000'), findsOneWidget);
+
+      await _simpan(tester);
+
+      expect(AppTab.index.value, AppTab.dashboard);
+      expect(SalesStore.instance.saleOn(SalesStore.today)?.total, 450000);
+    });
+
+    testWidgets('mode Rinci mencatat barang dan jumlahnya', (
+      WidgetTester tester,
+    ) async {
+      await _bukaInput(tester);
+
+      await tester.tap(find.text('Rinci per barang'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Input'));
-      await tester.pumpAndSettle();
-
-      await tester.enterText(find.byType(TextFormField).first, '0');
+      final Finder plusNasi = find.byKey(const ValueKey<String>('plus-p1'));
+      await tester.ensureVisible(plusNasi);
+      await tester.tap(plusNasi);
+      await tester.tap(plusNasi);
       await tester.pump();
 
-      // Tombol simpan ada di bawah lipatan viewport uji 800x600.
-      await tester.ensureVisible(find.text('Simpan Penjualan'));
+      // 2 x Nasi goreng Rp 12.000
+      expect(find.text('Rp 24.000'), findsWidgets);
+
+      await _simpan(tester);
+
+      final DailySale? s = SalesStore.instance.saleOn(SalesStore.today);
+      expect(s?.items.single.name, 'Nasi goreng');
+      expect(s?.items.single.qty, 2);
+      expect(s?.total, 24000);
+    });
+
+    testWidgets('tanggal yang sudah tercatat menawarkan Tambahkan / Ganti', (
+      WidgetTester tester,
+    ) async {
+      await SalesStore.instance.saveSale(
+        DailySale(date: SalesStore.today, quickTotal: 100000),
+        replace: true,
+      );
+      await _bukaInput(tester);
+
+      expect(find.textContaining('Sudah tercatat Rp 100.000'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('+50rb'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('+50rb'));
+      await tester.pump();
+      await _simpan(tester);
+
+      expect(find.text('Tanggal ini sudah dicatat'), findsOneWidget);
+      await tester.tap(find.text('Tambahkan'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Simpan Penjualan'));
-      await tester.pump();
-
-      expect(find.text('Jumlah harus lebih dari 0'), findsOneWidget);
+      expect(SalesStore.instance.saleOn(SalesStore.today)?.total, 150000);
     });
   });
 
   group('Alur Analisis Sentimen', () {
-    testWidgets('tombol Analisis nonaktif saat teks kosong', (WidgetTester tester) async {
+    testWidgets('tombol Analisis nonaktif saat teks kosong', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(const WarungPandaiApp());
       await tester.pumpAndSettle();
 
@@ -54,8 +134,9 @@ void main() {
       expect(tombol.onPressed, isNull);
     });
 
-    testWidgets('chip contoh positif mengisi teks lalu membuka layar hasil',
-        (WidgetTester tester) async {
+    testWidgets('chip contoh positif mengisi teks lalu membuka layar hasil', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(const WarungPandaiApp());
       await tester.pumpAndSettle();
 
@@ -74,7 +155,9 @@ void main() {
       expect(find.textContaining('Pelanggan puas'), findsOneWidget);
     });
 
-    testWidgets('contoh negatif menghasilkan label Negatif', (WidgetTester tester) async {
+    testWidgets('contoh negatif menghasilkan label Negatif', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(const WarungPandaiApp());
       await tester.pumpAndSettle();
 
@@ -104,7 +187,9 @@ void main() {
       expect(find.text('Sentimen'), findsWidgets);
     });
 
-    testWidgets('tab Penjualan menampilkan tren 14 hari', (WidgetTester tester) async {
+    testWidgets('tab Penjualan menampilkan tren 14 hari', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(const WarungPandaiApp());
       await tester.pumpAndSettle();
 
@@ -115,7 +200,9 @@ void main() {
       expect(find.text('Catatan terbaru'), findsOneWidget);
     });
 
-    testWidgets('tab Sentimen menampilkan counter', (WidgetTester tester) async {
+    testWidgets('tab Sentimen menampilkan counter', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(const WarungPandaiApp());
       await tester.pumpAndSettle();
 

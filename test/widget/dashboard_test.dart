@@ -1,9 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:warungpandai/app/app.dart';
 import 'package:warungpandai/app/app_state.dart';
+import 'package:warungpandai/core/formatters.dart';
+import 'package:warungpandai/data/sales_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  setUp(() => AppTab.go(AppTab.dashboard));
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    SalesStore.instance.resetToSeed();
+    AppTab.go(AppTab.dashboard);
+  });
 
   testWidgets('Dashboard menampilkan kartu utama', (WidgetTester tester) async {
     await tester.pumpWidget(const WarungPandaiApp());
@@ -12,7 +19,12 @@ void main() {
     expect(find.text('Selamat pagi'), findsOneWidget);
     expect(find.text('Warung Bu Sari'), findsOneWidget);
     expect(find.text('Total penjualan minggu ini'), findsOneWidget);
-    expect(find.text('Rp 4.280.000'), findsOneWidget);
+    expect(
+      find.text(formatRupiah(SalesStore.instance.weekTotal)),
+      findsOneWidget,
+    );
+    expect(find.text('Hari ini belum dicatat'), findsOneWidget);
+    expect(find.text('Terlaris minggu ini'), findsOneWidget);
     expect(find.text('Prediksi 7 hari ke depan'), findsOneWidget);
     expect(find.text('Sentimen ulasan'), findsOneWidget);
   });
@@ -27,7 +39,9 @@ void main() {
     expect(find.text('Riwayat'), findsOneWidget);
   });
 
-  testWidgets('Aksi Cepat memindahkan tab ke Input', (WidgetTester tester) async {
+  testWidgets('Aksi Cepat memindahkan tab ke Input', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const WarungPandaiApp());
     await tester.pumpAndSettle();
 
@@ -39,10 +53,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(AppTab.index.value, AppTab.input);
-    expect(find.text('Catat penjualan harian untuk memperbarui prediksi.'), findsOneWidget);
+    expect(
+      find.text('Catat penjualan harian untuk memperbarui prediksi.'),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('Tautan "Lihat riwayat" pindah ke tab Riwayat', (WidgetTester tester) async {
+  testWidgets('Tautan "Lihat riwayat" pindah ke tab Riwayat', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const WarungPandaiApp());
     await tester.pumpAndSettle();
 
