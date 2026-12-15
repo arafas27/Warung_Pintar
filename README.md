@@ -1,6 +1,8 @@
 <div align="center">
 
-# 🏪 WarungPandai
+<img src="docs/logo.png" alt="Logo WarungPandai" width="140" />
+
+# WarungPandai
 
 ### Catat penjualan, lihat perkiraan minggu depan, dengar suara pelanggan.
 
