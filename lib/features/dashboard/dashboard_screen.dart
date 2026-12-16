@@ -58,7 +58,8 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: ShopState.instance,
+      // Ikut dibangun ulang saat pindah tab, supaya sapaannya sesuai jam.
+      listenable: Listenable.merge(<Listenable>[ShopState.instance, AppTab.index]),
       builder: (BuildContext context, _) {
         final shop = ShopState.instance;
         return Row(
@@ -93,7 +94,7 @@ class _Header extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text('Selamat pagi', style: AppText.label),
+                  Text(sapaan(DateTime.now()), style: AppText.label),
                   const SizedBox(height: 2),
                   Text(shop.shopName, style: AppText.h3),
                 ],

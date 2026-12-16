@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:warungpandai/core/formatters.dart';
 import 'package:warungpandai/app/shop_state.dart';
 import 'package:warungpandai/app/app.dart';
 import 'package:warungpandai/app/app_state.dart';
-import 'package:warungpandai/core/formatters.dart';
 import 'package:warungpandai/data/sales_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -18,7 +18,7 @@ void main() {
     await tester.pumpWidget(const WarungPandaiApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Selamat pagi'), findsOneWidget);
+    expect(find.text(sapaan(DateTime.now())), findsOneWidget);
     expect(find.text('Warung Bu Sari'), findsOneWidget);
     expect(find.text('Total penjualan minggu ini'), findsOneWidget);
     expect(

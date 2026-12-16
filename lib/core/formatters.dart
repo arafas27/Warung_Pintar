@@ -81,3 +81,11 @@ String namaHariPendek(DateTime d) => _hariPendek[d.weekday - 1];
 
 /// 77 / 280
 String formatCounter(int panjang, int maks) => '$panjang / $maks';
+
+/// Sapaan mengikuti jam HP.
+String sapaan(DateTime t) {
+  if (t.hour >= 4 && t.hour < 11) return 'Selamat pagi';
+  if (t.hour >= 11 && t.hour < 15) return 'Selamat siang';
+  if (t.hour >= 15 && t.hour < 18) return 'Selamat sore';
+  return 'Selamat malam';
+}
