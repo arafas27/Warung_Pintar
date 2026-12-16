@@ -1,21 +1,23 @@
 import 'package:flutter/material.dart';
 
 import '../../app/app_state.dart';
+import '../../app/shop_state.dart';
 import '../../app/theme.dart';
 import '../../core/constants.dart';
 import '../../core/formatters.dart';
+import '../../data/holiday_store.dart';
+import '../../data/review_store.dart';
 import '../../data/sales_models.dart';
 import '../../data/sales_store.dart';
-import '../../data/review_store.dart';
 import '../../data/static_data.dart';
-import '../../data/holiday_store.dart';
 import '../../ml/sales_forecaster.dart';
-import '../../shared/widgets/category_icons.dart';
 import '../../shared/widgets/app_bottom_nav.dart';
+import '../../shared/widgets/category_icons.dart';
 import '../../shared/widgets/proportion_bar.dart';
 import '../../shared/widgets/section_card.dart';
 import '../../shared/widgets/sentiment_pill.dart';
 import '../../shared/widgets/trend_line_chart.dart';
+import '../profile/profile_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -55,38 +57,52 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        Container(
-          width: 44,
-          height: 44,
-          alignment: Alignment.center,
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: AppColors.ringGradient,
-          ),
-          child: const Text(
-            kShopInitials,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+    return ListenableBuilder(
+      listenable: ShopState.instance,
+      builder: (BuildContext context, _) {
+        final shop = ShopState.instance;
+        return Row(
+          children: <Widget>[
+            GestureDetector(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ProfileScreen()),
+                );
+              },
+              child: Container(
+                width: 44,
+                height: 44,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: AppColors.ringGradient,
+                ),
+                child: Text(
+                  shop.shopInitials,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
             ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text('Selamat pagi', style: AppText.label),
-              const SizedBox(height: 2),
-              Text(kShopName, style: AppText.h3),
-            ],
-          ),
-        ),
-        const _CircleIconButton(icon: Icons.notifications_none_rounded),
-      ],
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text('Selamat pagi', style: AppText.label),
+                  const SizedBox(height: 2),
+                  Text(shop.shopName, style: AppText.h3),
+                ],
+              ),
+            ),
+            const _CircleIconButton(icon: Icons.notifications_none_rounded),
+          ],
+        );
+      },
     );
   }
 }

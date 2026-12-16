@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../features/auth/onboarding_screen.dart';
 import '../shared/widgets/app_shell.dart';
+import 'shop_state.dart';
 import 'theme.dart';
 
 class WarungPandaiApp extends StatelessWidget {
@@ -12,7 +14,14 @@ class WarungPandaiApp extends StatelessWidget {
       title: 'WarungPandai',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
-      home: const AppShell(),
+      home: ListenableBuilder(
+        listenable: ShopState.instance,
+        builder: (BuildContext context, _) {
+          return ShopState.instance.isLoggedIn
+              ? const AppShell()
+              : const OnboardingScreen();
+        },
+      ),
     );
   }
 }
