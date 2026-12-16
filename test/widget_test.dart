@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:warungpandai/app/shop_state.dart';
 import 'package:warungpandai/app/app.dart';
 
 void main() {
+  setUp(() => ShopState.instance.resetForTest());
+
   testWidgets('Dashboard tampil saat aplikasi dibuka', (
     WidgetTester tester,
   ) async {

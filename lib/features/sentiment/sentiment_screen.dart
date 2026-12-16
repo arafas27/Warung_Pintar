@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
+import '../../app/shop_state.dart';
 import '../../core/constants.dart';
 import '../../core/formatters.dart';
 import '../../data/static_data.dart';
@@ -147,36 +148,50 @@ class _SentimentScreenState extends State<SentimentScreen> {
       ),
       const SizedBox(height: 22),
 
-      SectionCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text('Analisis terakhir', style: AppText.cardTitle),
-            const SizedBox(height: 6),
-            for (final ReviewEntry r in StaticData.recentReviews.take(3))
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Row(
+      // Contoh hanya untuk yang memilih "Data contoh" di layar perkenalan.
+      ListenableBuilder(
+        listenable: ShopState.instance,
+        builder: (BuildContext context, Widget? _) =>
+            !ShopState.instance.useSampleData
+            ? const SizedBox.shrink()
+            : SectionCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    SentimentDot(color: AppColors.sentimentColor(r.label)),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        r.text,
-                        style: AppText.bodySecondary.copyWith(
-                          color: AppColors.textSoft,
+                    Text('Analisis terakhir', style: AppText.cardTitle),
+                    const SizedBox(height: 6),
+                    for (final ReviewEntry r in StaticData.recentReviews.take(
+                      3,
+                    ))
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Row(
+                          children: <Widget>[
+                            SentimentDot(
+                              color: AppColors.sentimentColor(r.label),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                r.text,
+                                style: AppText.bodySecondary.copyWith(
+                                  color: AppColors.textSoft,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              formatTanggalPendek(r.date),
+                              style: AppText.caption,
+                            ),
+                          ],
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(formatTanggalPendek(r.date), style: AppText.caption),
                   ],
                 ),
               ),
-          ],
-        ),
       ),
     ];
   }

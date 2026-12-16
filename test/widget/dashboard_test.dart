@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:warungpandai/app/shop_state.dart';
 import 'package:warungpandai/app/app.dart';
 import 'package:warungpandai/app/app_state.dart';
 import 'package:warungpandai/core/formatters.dart';
@@ -7,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   setUp(() {
+    ShopState.instance.resetForTest();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     SalesStore.instance.resetToSeed();
     AppTab.go(AppTab.dashboard);

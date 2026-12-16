@@ -11,7 +11,7 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  final TextEditingController _nameController = TextEditingController(text: 'Warung Mbak Rina');
+  final TextEditingController _nameController = TextEditingController();
   String _selectedCategory = 'Makanan';
   int _selectedMode = 0; // 0 = Data kosong, 1 = Data contoh
 
@@ -55,6 +55,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   controller: _nameController,
                   style: const TextStyle(color: AppColors.textPrimary, fontSize: 15),
                   decoration: InputDecoration(
+                    hintText: 'Contoh: Warung Mbak Rina',
+                    hintStyle: const TextStyle(color: AppColors.textSecondary),
                     filled: true,
                     fillColor: AppColors.surfaceRaised,
                     border: OutlineInputBorder(
@@ -132,7 +134,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                     onPressed: () {
                       ShopState.instance.login(
-                        name: _nameController.text.trim().isEmpty ? 'Warung Mbak Rina' : _nameController.text.trim(),
+                        name: _nameController.text,
                         cat: _selectedCategory,
                         useSampleData: _selectedMode == 1,
                       );

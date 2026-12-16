@@ -24,9 +24,13 @@ class SalesStore extends ChangeNotifier {
 
   static const String _kSales = 'sales_v1';
   static const String _kProducts = 'products_v1';
+  static const String _kClosed = 'closed_v1';
 
   final Map<String, DailySale> _sales = <String, DailySale>{};
   final List<Product> _products = <Product>[];
+
+  /// Tanggal warung libur (kunci [dateKey]). Libur bukan "lupa mencatat".
+  final Set<String> _closed = <String>{};
   int _idCounter = 0;
 
   /// Permintaan dari layar lain untuk membuka catatan tanggal tertentu
@@ -43,6 +47,15 @@ class SalesStore extends ChangeNotifier {
   List<Product> get products => List<Product>.unmodifiable(_products);
 
   DailySale? saleOn(DateTime d) => _sales[dateKey(d)];
+
+  bool isClosed(DateTime d) => _closed.contains(dateKey(d));
+
+  /// true bila tanggal [d] mestinya sudah dicatat tapi belum (bukan libur).
+  /// Tanggal sebelum catatan pertama tidak dianggap bolong.
+  bool isUnrecorded(DateTime d) {
+    if (_sales.isEmpty || saleOn(d) != null || isClosed(d)) return false;
+    return _sales.values.any((DailySale x) => !x.date.isAfter(d));
+  }
 
   /// Semua catatan, terbaru dulu.
   List<DailySale> get salesNewestFirst {
@@ -100,7 +113,8 @@ class SalesStore extends ChangeNotifier {
   /// Selama hari ini belum dicatat, hari ini ikut diprediksi lebih dulu
   /// (rekursif) lalu dibuang dari tampilan. Null bila data belum cukup.
   SalesForecast? forecastNext7() {
-    final bool todayDone = saleOn(today) != null;
+    // Hari ini libur = sudah pasti, prediksi mulai besok.
+    final bool todayDone = saleOn(today) != null || isClosed(today);
     final SalesForecast? f = SalesForecaster.instance.forecast(
       history: _history,
       start: todayDone ? today.add(const Duration(days: 1)) : today,
@@ -187,6 +201,7 @@ class SalesStore extends ChangeNotifier {
       _sales.remove(key);
     } else {
       _sales[key] = result;
+      _closed.remove(key);
     }
     notifyListeners();
     await _persist();
@@ -194,6 +209,19 @@ class SalesStore extends ChangeNotifier {
 
   Future<void> deleteSale(DateTime date) async {
     _sales.remove(dateKey(date));
+    notifyListeners();
+    await _persist();
+  }
+
+  /// Tandai/batalkan libur. Tanggal yang sudah ada penjualannya tidak bisa.
+  Future<void> setClosed(DateTime date, bool closed) async {
+    final String key = dateKey(date);
+    if (closed) {
+      if (_sales.containsKey(key)) return;
+      _closed.add(key);
+    } else {
+      _closed.remove(key);
+    }
     notifyListeners();
     await _persist();
   }
@@ -258,6 +286,9 @@ class SalesStore extends ChangeNotifier {
             (dynamic e) => Product.fromJson(e as Map<String, dynamic>),
           ),
         );
+      _closed
+        ..clear()
+        ..addAll(prefs.getStringList(_kClosed) ?? <String>[]);
       notifyListeners();
     } catch (e) {
       debugPrint('SalesStore.load gagal, memakai data contoh: $e');
@@ -275,6 +306,7 @@ class SalesStore extends ChangeNotifier {
         _kProducts,
         jsonEncode(_products.map((Product p) => p.toJson()).toList()),
       );
+      await prefs.setStringList(_kClosed, _closed.toList());
     } catch (e) {
       debugPrint('SalesStore: gagal menyimpan ($e)');
     }
@@ -288,12 +320,29 @@ class SalesStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Reset semua data penjualan.
-  void resetData() => resetToSeed();
+  /// Kosongkan penjualan dan katalog (warung sungguhan / "Hapus semua data").
+  Future<void> clearAll() async {
+    _sales.clear();
+    _products.clear();
+    _closed.clear();
+    editRequest.value = null;
+    notifyListeners();
+    await _persist();
+  }
+
+  /// Pastikan data contoh ada. Catatan yang sudah ada tidak ditimpa.
+  Future<void> fillWithSample() async {
+    if (_sales.isEmpty) {
+      _seed();
+      notifyListeners();
+    }
+    await _persist();
+  }
 
   // ------------------------------------------------------------ data contoh
 
   void _seed() {
+    _closed.clear();
     _products
       ..clear()
       ..addAll(const <Product>[

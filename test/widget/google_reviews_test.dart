@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:warungpandai/app/shop_state.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -38,6 +39,7 @@ GoogleReview _saved(String id, String label, String text) => GoogleReview(
 
 void main() {
   setUp(() {
+    ShopState.instance.resetForTest();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     ReviewStore.instance.resetForTest();
   });

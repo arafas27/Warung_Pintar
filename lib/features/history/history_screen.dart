@@ -4,6 +4,7 @@ import '../../app/theme.dart';
 import '../../core/constants.dart';
 import '../../core/formatters.dart';
 import '../../app/app_state.dart';
+import '../../app/shop_state.dart';
 import '../../data/sales_models.dart';
 import '../../data/sales_store.dart';
 import '../../data/review_models.dart';
@@ -870,10 +871,22 @@ class _SentimentTabState extends State<_SentimentTab> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: ReviewStore.instance,
+      listenable: Listenable.merge(<Listenable>[
+        ReviewStore.instance,
+        ShopState.instance,
+      ]),
       builder: (BuildContext context, Widget? _) {
         final ReviewStore rs = ReviewStore.instance;
         final bool real = rs.hasData;
+        if (!real && !ShopState.instance.useSampleData) {
+          return Padding(
+            padding: _tabPadding,
+            child: Text(
+              'Belum ada ulasan tersimpan. Ambil lewat Sentimen → Google Review.',
+              style: AppText.bodySecondary,
+            ),
+          );
+        }
         final int pos = real ? rs.positif : StaticData.countPositif;
         final int net = real ? rs.netral : StaticData.countNetral;
         final int neg = real ? rs.negatif : StaticData.countNegatif;

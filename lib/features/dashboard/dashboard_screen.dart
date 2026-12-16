@@ -99,34 +99,9 @@ class _Header extends StatelessWidget {
                 ],
               ),
             ),
-            const _CircleIconButton(icon: Icons.notifications_none_rounded),
           ],
         );
       },
-    );
-  }
-}
-
-class _CircleIconButton extends StatelessWidget {
-  final IconData icon;
-
-  const _CircleIconButton({required this.icon});
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () {},
-      customBorder: const CircleBorder(),
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: AppColors.surfaceRaised,
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Icon(icon, size: 21, color: AppColors.textSoft),
-      ),
     );
   }
 }
@@ -183,10 +158,14 @@ class _Hero extends StatelessWidget {
                     ),
                   _Chip(
                     icon: hariIni == null
-                        ? Icons.edit_calendar_rounded
+                        ? (SalesStore.instance.isClosed(SalesStore.today)
+                              ? Icons.event_busy_rounded
+                              : Icons.edit_calendar_rounded)
                         : Icons.check_circle_rounded,
                     text: hariIni == null
-                        ? 'Hari ini belum dicatat'
+                        ? (SalesStore.instance.isClosed(SalesStore.today)
+                              ? 'Hari ini libur'
+                              : 'Hari ini belum dicatat')
                         : 'Hari ini ${formatRupiahRingkas(hariIni.total)}',
                     color: hariIni == null
                         ? AppColors.amber
@@ -561,10 +540,29 @@ class _SentimentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: ReviewStore.instance,
+      listenable: Listenable.merge(<Listenable>[
+        ReviewStore.instance,
+        ShopState.instance,
+      ]),
       builder: (BuildContext context, Widget? _) {
         final ReviewStore rs = ReviewStore.instance;
         final bool real = rs.hasData;
+        // Warung dengan data kosong tidak boleh melihat angka contoh.
+        if (!real && !ShopState.instance.useSampleData) {
+          return SectionCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text('Sentimen ulasan', style: AppText.cardTitle),
+                const SizedBox(height: 8),
+                Text(
+                  'Belum ada ulasan tersimpan. Ambil lewat Sentimen → Google Review.',
+                  style: AppText.bodySecondary,
+                ),
+              ],
+            ),
+          );
+        }
         final int pos = real ? rs.positifPct : StaticData.sentimentPositifPct;
         final int net = real ? rs.netralPct : StaticData.sentimentNetralPct;
         final int neg = real ? rs.negatifPct : StaticData.sentimentNegatifPct;

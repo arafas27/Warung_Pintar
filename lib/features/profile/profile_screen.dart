@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../app/theme.dart';
 import '../../app/shop_state.dart';
+import '../../data/reminder_service.dart';
 import '../../data/sales_store.dart';
 import '../../data/review_store.dart';
 import '../../shared/widgets/glow_background.dart';
@@ -78,7 +79,10 @@ class ProfileScreen extends StatelessWidget {
                   const SizedBox(height: 16),
                   Text(shop.shopName, style: AppText.h2),
                   const SizedBox(height: 4),
-                  Text('${shop.category} • ${shop.city}', style: AppText.bodySecondary),
+                  Text(
+                    shop.city.isEmpty ? shop.category : '${shop.category} • ${shop.city}',
+                    style: AppText.bodySecondary,
+                  ),
                   const SizedBox(height: 28),
 
                   Row(
@@ -123,8 +127,9 @@ class ProfileScreen extends StatelessWidget {
                         _MenuSwitchItem(
                           icon: Icons.notifications_active_rounded,
                           title: 'Pengingat catat penjualan',
+                          subtitle: 'Setiap pukul $kReminderHour.00',
                           value: shop.reminderEnabled,
-                          onChanged: (val) => shop.toggleReminder(val),
+                          onChanged: (val) => _setReminder(context, val),
                         ),
                         const Divider(height: 1, color: AppColors.border, indent: 16, endIndent: 16),
                         _MenuItem(
@@ -157,6 +162,21 @@ class ProfileScreen extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+
+  Future<void> _setReminder(BuildContext context, bool value) async {
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final ReminderService reminder = ReminderService.instance;
+    if (await reminder.setEnabled(value)) return;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          reminder.isSupported
+              ? 'Izin notifikasi ditolak. Aktifkan lewat pengaturan HP.'
+              : 'Pengingat hanya tersedia di aplikasi Android.',
+        ),
       ),
     );
   }
@@ -286,10 +306,11 @@ class ProfileScreen extends StatelessWidget {
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.danger, foregroundColor: Colors.white),
             onPressed: () {
-              SalesStore.instance.resetData();
+              SalesStore.instance.clearAll();
               ReviewStore.instance.clearHistory();
+              ShopState.instance.markDataCleared();
               Navigator.pop(ctx);
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Semua data berhasil direset.')));
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Semua data berhasil dihapus.')));
             },
             child: const Text('Hapus'),
           ),
@@ -363,10 +384,11 @@ class _MenuItem extends StatelessWidget {
 class _MenuSwitchItem extends StatelessWidget {
   final IconData icon;
   final String title;
+  final String subtitle;
   final bool value;
   final ValueChanged<bool> onChanged;
 
-  const _MenuSwitchItem({required this.icon, required this.title, required this.value, required this.onChanged});
+  const _MenuSwitchItem({required this.icon, required this.title, required this.subtitle, required this.value, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -376,7 +398,15 @@ class _MenuSwitchItem extends StatelessWidget {
         children: <Widget>[
           Icon(icon, color: AppColors.textSoft, size: 22),
           const SizedBox(width: 14),
-          Expanded(child: Text(title, style: const TextStyle(color: AppColors.textPrimary, fontSize: 15, fontWeight: FontWeight.w500))),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(title, style: const TextStyle(color: AppColors.textPrimary, fontSize: 15, fontWeight: FontWeight.w500)),
+                Text(subtitle, style: AppText.caption),
+              ],
+            ),
+          ),
           Switch(
             value: value,
             onChanged: onChanged,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:warungpandai/app/shop_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:warungpandai/app/app.dart';
 import 'package:warungpandai/app/app_state.dart';
@@ -22,6 +23,7 @@ Future<void> _simpan(WidgetTester tester) async {
 
 void main() {
   setUp(() {
+    ShopState.instance.resetForTest();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     SalesStore.instance.resetToSeed();
     AppTab.go(AppTab.dashboard);
@@ -37,6 +39,8 @@ void main() {
       expect(find.text('Cepat'), findsOneWidget);
       expect(find.text('Rp 0'), findsOneWidget);
 
+      await tester.ensureVisible(find.text('+5rb'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('+10rb'));
       await tester.tap(find.text('+5rb'));
       await tester.pump();

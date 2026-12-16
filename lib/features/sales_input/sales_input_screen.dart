@@ -80,6 +80,7 @@ class _SalesInputScreenState extends State<SalesInputScreen> {
     final DateTime? d = _store.editRequest.value;
     if (d == null) return;
     _store.editRequest.value = null;
+    _resetForm(); // isian tanggal sebelumnya jangan ikut terbawa
     setState(() => _tanggal = d);
     _loadExisting();
   }
@@ -151,8 +152,12 @@ class _SalesInputScreenState extends State<SalesInputScreen> {
       helpText: 'Pilih tanggal',
     );
     if (picked == null) return;
+    _gantiTanggal(picked);
+  }
+
+  void _gantiTanggal(DateTime d) {
     setState(() {
-      _tanggal = dateOnly(picked);
+      _tanggal = dateOnly(d);
       if (_editing) {
         _editing = false;
         _omzetCtrl.clear();
@@ -161,7 +166,13 @@ class _SalesInputScreenState extends State<SalesInputScreen> {
     });
   }
 
+  Future<void> _setLibur(bool libur) async {
+    if (libur) _resetForm(); // isian dibuang, hari libur tidak bisa diisi
+    await _store.setClosed(_tanggal, libur);
+  }
+
   Future<void> _simpan() async {
+    if (_store.isClosed(_tanggal)) return;
     if (_total <= 0) {
       _showError('Total penjualan harus lebih dari 0');
       return;
@@ -282,6 +293,7 @@ class _SalesInputScreenState extends State<SalesInputScreen> {
   @override
   Widget build(BuildContext context) {
     final DailySale? existing = _store.saleOn(_tanggal);
+    final bool libur = _store.isClosed(_tanggal);
 
     return SafeArea(
       bottom: false,
@@ -300,10 +312,23 @@ class _SalesInputScreenState extends State<SalesInputScreen> {
             _ReadinessStrip(days: _store.recordedDays),
             const SizedBox(height: 12),
 
-            _TotalCard(total: _total, subtitle: _subtitle()),
-            const SizedBox(height: 18),
+            if (!libur) ...<Widget>[
+              _TotalCard(total: _total, subtitle: _subtitle()),
+              const SizedBox(height: 18),
+            ],
+
+            if (existing == null && !_editing) ...<Widget>[
+              _LiburButton(
+                libur: libur,
+                hariIni: _tanggal == SalesStore.today,
+                onTap: () => _setLibur(!libur),
+              ),
+              const SizedBox(height: 14),
+            ],
 
             const _FieldLabel('Tanggal'),
+            _DateStrip(selected: _tanggal, onSelect: _gantiTanggal),
+            const SizedBox(height: 10),
             SectionCard(
               radius: 18,
               onTap: _pilihTanggal,
@@ -359,28 +384,52 @@ class _SalesInputScreenState extends State<SalesInputScreen> {
                 onCancel: _resetForm,
               ),
             ],
-            const SizedBox(height: 18),
-
-            _ModeSwitch(
-              mode: _mode,
-              onChanged: (_Mode m) => setState(() => _mode = m),
-            ),
-            const SizedBox(height: 16),
-
-            if (_mode == _Mode.cepat) _buildCepat() else _buildRinci(),
-
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _simpan,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  const Icon(Icons.check_rounded, size: 20),
-                  const SizedBox(width: 8),
-                  Text(_editing ? 'Simpan Perubahan' : 'Simpan Penjualan'),
-                ],
+            if (libur) ...<Widget>[
+              const SizedBox(height: 18),
+              SectionCard(
+                radius: 18,
+                padding: const EdgeInsets.all(20),
+                child: Row(
+                  children: <Widget>[
+                    const Icon(
+                      Icons.event_busy_rounded,
+                      color: AppColors.amber,
+                      size: 28,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text(
+                        'Warung libur pada tanggal ini. Batalkan libur kalau ingin mencatat penjualan.',
+                        style: AppText.bodySecondary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
+            ] else ...<Widget>[
+              const SizedBox(height: 18),
+
+              _ModeSwitch(
+                mode: _mode,
+                onChanged: (_Mode m) => setState(() => _mode = m),
+              ),
+              const SizedBox(height: 16),
+
+              if (_mode == _Mode.cepat) _buildCepat() else _buildRinci(),
+
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: _simpan,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    const Icon(Icons.check_rounded, size: 20),
+                    const SizedBox(width: 8),
+                    Text(_editing ? 'Simpan Perubahan' : 'Simpan Penjualan'),
+                  ],
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -546,6 +595,119 @@ class _SalesInputScreenState extends State<SalesInputScreen> {
 }
 
 // ================================================================ widget kecil
+
+class _LiburButton extends StatelessWidget {
+  final bool libur;
+  final bool hariIni;
+  final VoidCallback onTap;
+
+  const _LiburButton({
+    required this.libur,
+    required this.hariIni,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: 50,
+      child: OutlinedButton.icon(
+        key: const ValueKey<String>('libur'),
+        onPressed: onTap,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.amber,
+          backgroundColor: libur ? AppColors.amberBg : null,
+          side: const BorderSide(color: AppColors.amber),
+          shape: const StadiumBorder(),
+        ),
+        icon: Icon(
+          libur ? Icons.undo_rounded : Icons.event_busy_rounded,
+          size: 20,
+        ),
+        label: Text(
+          libur
+              ? 'Batalkan libur'
+              : hariIni
+              ? 'Hari ini libur'
+              : 'Tandai tanggal ini libur',
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+      ),
+    );
+  }
+}
+
+/// 14 hari terakhir beserta statusnya: terisi, kosong, atau libur.
+class _DateStrip extends StatelessWidget {
+  final DateTime selected;
+  final ValueChanged<DateTime> onSelect;
+
+  const _DateStrip({required this.selected, required this.onSelect});
+
+  @override
+  Widget build(BuildContext context) {
+    final DateTime t = SalesStore.today;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      reverse: true, // mulai dari ujung kanan (hari ini)
+      child: Row(
+        children: <Widget>[
+          for (int i = 13; i >= 0; i--)
+            _day(DateTime(t.year, t.month, t.day - i)),
+        ],
+      ),
+    );
+  }
+
+  Widget _day(DateTime d) {
+    final SalesStore store = SalesStore.instance;
+    final bool on = d == selected;
+    final (String status, Color warna) = store.saleOn(d) != null
+        ? ('terisi', AppColors.mintLight)
+        : store.isClosed(d)
+        ? ('libur', AppColors.amber)
+        : store.isUnrecorded(d)
+        ? ('kosong', AppColors.coral)
+        : ('-', AppColors.textFaint);
+
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: InkWell(
+        key: ValueKey<String>('tgl-${dateKey(d)}'),
+        onTap: () => onSelect(d),
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          width: 56,
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: on ? AppColors.surfaceRaised : AppColors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: on ? AppColors.textPrimary : AppColors.border,
+            ),
+          ),
+          child: Column(
+            children: <Widget>[
+              Text(namaHariPendek(d), style: AppText.caption),
+              const SizedBox(height: 2),
+              Text('${d.day}', style: AppText.value),
+              const SizedBox(height: 2),
+              Text(
+                status,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: warna,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class _ReadinessStrip extends StatelessWidget {
   final int days;
