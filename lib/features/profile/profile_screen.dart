@@ -281,14 +281,29 @@ class ProfileScreen extends StatelessWidget {
   void _showAboutDialog(BuildContext context) {
     showAboutDialog(
       context: context,
-      applicationName: 'WarungPintar',
+      applicationName: 'WarungPandai',
       applicationVersion: '1.0.0',
-      applicationLegalese: '© 2025 WarungPintar AI',
+      applicationLegalese: '© 2026 WarungPandai',
       children: const [
         Padding(
           padding: EdgeInsets.only(top: 15),
           child: Text('Aplikasi cerdas untuk pencatatan penjualan dan analisis ulasan warung Anda.'),
         ),
+        Padding(
+          padding: EdgeInsets.only(top: 18, bottom: 8),
+          child: Text(
+            'Dibuat oleh Kelompok 3, TI-3A\nPoliteknik Negeri Malang',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.only(bottom: 8),
+          child: Text('Nama anggota:'),
+        ),
+        _Anggota('Ahmad Putra Fajar Shodiq', '244107020130'),
+        _Anggota('Qruzeeta Prasna Umeri Al Jawy', '244107020084'),
+        _Anggota('Geraldi Akmal Syandana', '244107020165'),
+        _Anggota('Mochamad Yunan Helmy Affandi', '244107020101'),
       ],
     );
   }
@@ -413,6 +428,27 @@ class _MenuSwitchItem extends StatelessWidget {
             activeThumbColor: AppColors.mint,
             activeTrackColor: AppColors.mintBg,
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Anggota extends StatelessWidget {
+  final String nama;
+  final String nim;
+
+  const _Anggota(this.nama, this.nim);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(nama),
+          Text(nim, style: AppText.caption),
         ],
       ),
     );

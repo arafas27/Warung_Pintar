@@ -1,6 +1,6 @@
 {
-    "name": "warungpandai",
-    "short_name": "warungpandai",
+    "name": "WarungPandai",
+    "short_name": "WarungPandai",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
