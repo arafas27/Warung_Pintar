@@ -288,6 +288,9 @@ class SalesStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Reset semua data penjualan.
+  void resetData() => resetToSeed();
+
   // ------------------------------------------------------------ data contoh
 
   void _seed() {
