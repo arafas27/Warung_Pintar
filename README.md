@@ -203,6 +203,3 @@ cd backend; node --test
 
 ---
 
-<div align="center">
-<sub>Dokumen proyek (proposal, PRD, desain, test plan, riset) disimpan terpisah di Obsidian.</sub>
-</div>
