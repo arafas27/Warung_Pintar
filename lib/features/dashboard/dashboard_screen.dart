@@ -59,7 +59,10 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       // Ikut dibangun ulang saat pindah tab, supaya sapaannya sesuai jam.
-      listenable: Listenable.merge(<Listenable>[ShopState.instance, AppTab.index]),
+      listenable: Listenable.merge(<Listenable>[
+        ShopState.instance,
+        AppTab.index,
+      ]),
       builder: (BuildContext context, _) {
         final shop = ShopState.instance;
         return Row(
@@ -393,7 +396,8 @@ class _ForecastCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: HolidayStore.instance, // kalender selesai dimuat -> hitung ulang
+      listenable:
+          HolidayStore.instance, // kalender selesai dimuat -> hitung ulang
       builder: (BuildContext context, Widget? _) => _build(context),
     );
   }
@@ -442,6 +446,10 @@ class _ForecastCard extends StatelessWidget {
                 f.values.reduce((int a, int b) => a > b ? a : b),
               ).replaceFirst('Rp ', ''),
               height: 104,
+              pointLabels: <String>[
+                for (int i = 0; i < f.dates.length; i++)
+                  '${namaHariPendek(f.dates[i])}, ${formatTanggalPendek(f.dates[i])} · ${formatRupiahRingkas(f.values[i])}',
+              ],
             ),
           if (f != null) HolidayNotes(dates: f.dates),
         ],
@@ -472,7 +480,11 @@ class HolidayNotes extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  const Icon(Icons.event_rounded, size: 15, color: AppColors.amber),
+                  const Icon(
+                    Icons.event_rounded,
+                    size: 15,
+                    color: AppColors.amber,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(

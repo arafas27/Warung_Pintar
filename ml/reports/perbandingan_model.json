@@ -1,0 +1,138 @@
+{
+ "sentimen": [
+  {
+   "Model": "Multinomial Naive Bayes",
+   "CV F1 makro (%)": 77.45,
+   "CV simpangan (±)": 1.31,
+   "Akurasi valid (%)": 85.4,
+   "F1 makro valid (%)": 79.67,
+   "F1 Negatif (%)": 80.44,
+   "F1 Netral (%)": 67.92,
+   "F1 Positif (%)": 90.64,
+   "Waktu latih (dtk)": 0.02,
+   "Waktu prediksi (ms/ulasan)": 0.0,
+   "Persentase per kelas": "Ya",
+   "Ekspor ke aplikasi": "Linear, mudah diekspor"
+  },
+  {
+   "Model": "Complement Naive Bayes",
+   "CV F1 makro (%)": 79.52,
+   "CV simpangan (±)": 1.51,
+   "Akurasi valid (%)": 85.48,
+   "F1 makro valid (%)": 80.71,
+   "F1 Negatif (%)": 80.48,
+   "F1 Netral (%)": 71.0,
+   "F1 Positif (%)": 90.65,
+   "Waktu latih (dtk)": 0.02,
+   "Waktu prediksi (ms/ulasan)": 0.0,
+   "Persentase per kelas": "Ya",
+   "Ekspor ke aplikasi": "Linear, mudah diekspor"
+  },
+  {
+   "Model": "Logistic Regression (dipakai)",
+   "CV F1 makro (%)": 84.28,
+   "CV simpangan (±)": 1.04,
+   "Akurasi valid (%)": 87.7,
+   "F1 makro valid (%)": 83.7,
+   "F1 Negatif (%)": 84.77,
+   "F1 Netral (%)": 74.37,
+   "F1 Positif (%)": 91.95,
+   "Waktu latih (dtk)": 0.53,
+   "Waktu prediksi (ms/ulasan)": 0.0,
+   "Persentase per kelas": "Ya",
+   "Ekspor ke aplikasi": "Linear, mudah diekspor"
+  },
+  {
+   "Model": "Linear SVM",
+   "CV F1 makro (%)": 84.92,
+   "CV simpangan (±)": 0.64,
+   "Akurasi valid (%)": 88.41,
+   "F1 makro valid (%)": 84.5,
+   "F1 Negatif (%)": 85.43,
+   "F1 Netral (%)": 75.66,
+   "F1 Positif (%)": 92.41,
+   "Waktu latih (dtk)": 0.12,
+   "Waktu prediksi (ms/ulasan)": 0.0,
+   "Persentase per kelas": "Tidak (perlu kalibrasi)",
+   "Ekspor ke aplikasi": "Linear, mudah diekspor"
+  },
+  {
+   "Model": "SGD (modified Huber)",
+   "CV F1 makro (%)": 84.21,
+   "CV simpangan (±)": 0.69,
+   "Akurasi valid (%)": 88.57,
+   "F1 makro valid (%)": 84.56,
+   "F1 Negatif (%)": 85.64,
+   "F1 Netral (%)": 75.37,
+   "F1 Positif (%)": 92.66,
+   "Waktu latih (dtk)": 0.05,
+   "Waktu prediksi (ms/ulasan)": 0.001,
+   "Persentase per kelas": "Ya (kasar)",
+   "Ekspor ke aplikasi": "Linear, mudah diekspor"
+  },
+  {
+   "Model": "Random Forest",
+   "CV F1 makro (%)": 81.71,
+   "CV simpangan (±)": 1.48,
+   "Akurasi valid (%)": 86.03,
+   "F1 makro valid (%)": 81.74,
+   "F1 Negatif (%)": 79.85,
+   "F1 Netral (%)": 74.14,
+   "F1 Positif (%)": 91.24,
+   "Waktu latih (dtk)": 3.0,
+   "Waktu prediksi (ms/ulasan)": 0.042,
+   "Persentase per kelas": "Ya",
+   "Ekspor ke aplikasi": "Ratusan pohon, berat dan rumit diekspor"
+  }
+ ],
+ "penjualan": [
+  {
+   "Model": "Regresi Linear (dipakai)",
+   "MAPE harian (%)": 18.48,
+   "MAE harian (Rp ribu)": 122.5,
+   "Galat total 7 hari (%)": 13.29,
+   "Waktu latih (dtk)": 0.01,
+   "Ukuran model": "7 koefisien"
+  },
+  {
+   "Model": "Ridge",
+   "MAPE harian (%)": 18.57,
+   "MAE harian (Rp ribu)": 122.7,
+   "Galat total 7 hari (%)": 13.44,
+   "Waktu latih (dtk)": 0.0,
+   "Ukuran model": "7 koefisien"
+  },
+  {
+   "Model": "Random Forest",
+   "MAPE harian (%)": 17.92,
+   "MAE harian (Rp ribu)": 122.8,
+   "Galat total 7 hari (%)": 14.1,
+   "Waktu latih (dtk)": 0.21,
+   "Ukuran model": "Ratusan pohon"
+  },
+  {
+   "Model": "Gradient Boosting",
+   "MAPE harian (%)": 17.36,
+   "MAE harian (Rp ribu)": 119.2,
+   "Galat total 7 hari (%)": 13.2,
+   "Waktu latih (dtk)": 0.31,
+   "Ukuran model": "Ratusan pohon"
+  },
+  {
+   "Model": "Minggu lalu (pembanding)",
+   "MAPE harian (%)": 19.9,
+   "MAE harian (Rp ribu)": 139.1,
+   "Galat total 7 hari (%)": 13.33,
+   "Waktu latih (dtk)": 0.0,
+   "Ukuran model": "Tanpa model"
+  },
+  {
+   "Model": "Rata-rata 7 hari (pembanding)",
+   "MAPE harian (%)": 21.24,
+   "MAE harian (Rp ribu)": 134.6,
+   "Galat total 7 hari (%)": 13.33,
+   "Waktu latih (dtk)": 0.0,
+   "Ukuran model": "Tanpa model"
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+﻿Model,MAPE harian (%),MAE harian (Rp ribu),Galat total 7 hari (%),Waktu latih (dtk),Ukuran model
+Regresi Linear (dipakai),18.48,122.5,13.29,0.01,7 koefisien
+Ridge,18.57,122.7,13.44,0.0,7 koefisien
+Random Forest,17.92,122.8,14.1,0.21,Ratusan pohon
+Gradient Boosting,17.36,119.2,13.2,0.31,Ratusan pohon
+Minggu lalu (pembanding),19.9,139.1,13.33,0.0,Tanpa model
+Rata-rata 7 hari (pembanding),21.24,134.6,13.33,0.0,Tanpa model

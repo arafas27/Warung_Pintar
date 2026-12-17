@@ -1,0 +1,7 @@
+﻿Model,CV F1 makro (%),CV simpangan (±),Akurasi valid (%),F1 makro valid (%),F1 Negatif (%),F1 Netral (%),F1 Positif (%),Waktu latih (dtk),Waktu prediksi (ms/ulasan),Persentase per kelas,Ekspor ke aplikasi
+Multinomial Naive Bayes,77.45,1.31,85.4,79.67,80.44,67.92,90.64,0.02,0.0,Ya,"Linear, mudah diekspor"
+Complement Naive Bayes,79.52,1.51,85.48,80.71,80.48,71.0,90.65,0.02,0.0,Ya,"Linear, mudah diekspor"
+Logistic Regression (dipakai),84.28,1.04,87.7,83.7,84.77,74.37,91.95,0.53,0.0,Ya,"Linear, mudah diekspor"
+Linear SVM,84.92,0.64,88.41,84.5,85.43,75.66,92.41,0.12,0.0,Tidak (perlu kalibrasi),"Linear, mudah diekspor"
+SGD (modified Huber),84.21,0.69,88.57,84.56,85.64,75.37,92.66,0.05,0.001,Ya (kasar),"Linear, mudah diekspor"
+Random Forest,81.71,1.48,86.03,81.74,79.85,74.14,91.24,3.0,0.042,Ya,"Ratusan pohon, berat dan rumit diekspor"
